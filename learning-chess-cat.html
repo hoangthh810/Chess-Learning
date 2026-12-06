@@ -47,7 +47,16 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 
 /* ---------- Center column ---------- */
 .center{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-width:0}
-.board-wrap{width:min(100%,calc(100vh - 190px));max-width:760px;display:flex;flex-direction:column;gap:6px}
+.board-wrap{width:min(100%,calc(100vh - 190px + 32px));max-width:760px;display:flex;flex-direction:column;gap:6px}
+.board-row{display:flex;gap:6px}
+.board-row .board{flex:1;min-width:0}
+.evalbar{position:relative;width:26px;flex:none;background:#3d3a36;border-radius:4px;overflow:hidden;box-shadow:var(--shadow)}
+.evalbar .fill{position:absolute;left:0;right:0;bottom:0;height:50%;background:#f2f2ee;transition:height .45s ease}
+.evalbar.flip .fill{bottom:auto;top:0}
+.evalbar span{position:absolute;left:0;right:0;text-align:center;font-size:10.5px;font-weight:700;z-index:1}
+.badge{position:absolute;width:5.2%;height:5.2%;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:clamp(9px,1.2vw,14px);z-index:5;box-shadow:0 2px 3px rgba(0,0,0,.4);pointer-events:none;transform:translate(-62%,-38%)}
+.chip{display:inline-block;color:#fff;font-size:12px;font-weight:700;padding:1px 8px;border-radius:10px;margin-right:6px;vertical-align:1px}
+.mv .rt{font-style:normal;margin-left:3px}
 .pbar{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;color:var(--muted)}
 .pbar svg{width:30px;height:30px;background:var(--panel2);border-radius:6px;padding:1px}
 .pbar .you{background:var(--accent);color:#fff;font-size:11px;padding:1px 7px;border-radius:9px;text-transform:uppercase;letter-spacing:.05em}
@@ -154,7 +163,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
   </aside>
 
   <main class="center">
-    <div class="board-wrap"><div class="pbar" id="pTop"></div><div id="board" class="board" aria-label="Chess board"></div><div class="pbar" id="pBot"></div></div>
+    <div class="board-wrap"><div class="pbar" id="pTop"></div><div class="board-row"><div class="evalbar" id="evalbar" title="Evaluation by Coach Cat's small built-in engine (club level): + means White is better, – means Black is better. 1.0 ≈ one pawn."><div class="fill" id="evalFill"></div><span id="evalTxt"></span></div><div id="board" class="board" aria-label="Chess board"></div></div><div class="pbar" id="pBot"></div></div>
     <div class="controls">
       <button class="btn" id="bStart" title="Start (Home)">⏮</button>
       <button class="btn" id="bPrev" title="Back (←)">◀</button>
@@ -338,6 +347,102 @@ function playSan(pos, san) {
 
 /* Build the plies of a line: branchIdx = -1 is the main line.
    Each item: {san, note (?, ??, ! from the data), move, pos (after the move), text, marks, branch} */
+/* ===== Mini engine for the evaluation bar and move ratings ===== */
+// Small alpha-beta search (material + piece-square tables). Roughly club-level: good enough
+// to spot hanging pieces and simple tactics; it does not know deep opening theory.
+const VAL = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
+const PST = {   // from White's view, rank 8 first (Simplified Evaluation Function tables)
+  p: [0,0,0,0,0,0,0,0, 50,50,50,50,50,50,50,50, 10,10,20,30,30,20,10,10, 5,5,10,25,25,10,5,5, 0,0,0,20,20,0,0,0, 5,-5,-10,0,0,-10,-5,5, 5,10,10,-20,-20,10,10,5, 0,0,0,0,0,0,0,0],
+  n: [-50,-40,-30,-30,-30,-30,-40,-50, -40,-20,0,0,0,0,-20,-40, -30,0,10,15,15,10,0,-30, -30,5,15,20,20,15,5,-30, -30,0,15,20,20,15,0,-30, -30,5,10,15,15,10,5,-30, -40,-20,0,5,5,0,-20,-40, -50,-40,-30,-30,-30,-30,-40,-50],
+  b: [-20,-10,-10,-10,-10,-10,-10,-20, -10,0,0,0,0,0,0,-10, -10,0,5,10,10,5,0,-10, -10,5,5,10,10,5,5,-10, -10,0,10,10,10,10,0,-10, -10,10,10,10,10,10,10,-10, -10,5,0,0,0,0,5,-10, -20,-10,-10,-10,-10,-10,-10,-20],
+  r: [0,0,0,0,0,0,0,0, 5,10,10,10,10,10,10,5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, 0,0,0,5,5,0,0,0],
+  q: [-20,-10,-10,-5,-5,-10,-10,-20, -10,0,0,0,0,0,0,-10, -10,0,5,5,5,5,0,-10, -5,0,5,5,5,5,0,-5, 0,0,5,5,5,5,0,-5, -10,5,5,5,5,5,0,-10, -10,0,5,0,0,0,0,-10, -20,-10,-10,-5,-5,-10,-10,-20],
+  k: [-30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -20,-30,-30,-40,-40,-30,-30,-20, -10,-20,-20,-20,-20,-20,-20,-10, 20,20,0,0,0,0,20,20, 20,30,10,0,0,10,30,20],
+  e: [-50,-40,-30,-20,-20,-30,-40,-50, -30,-20,-10,0,0,-10,-20,-30, -30,-10,20,30,30,20,-10,-30, -30,-10,30,40,40,30,-10,-30, -30,-10,30,40,40,30,-10,-30, -30,-10,20,30,30,20,-10,-30, -30,-30,0,0,0,0,-30,-30, -50,-30,-30,-30,-30,-30,-30,-50]
+};
+const MATE = 100000;
+
+// Static evaluation in centipawns from White's point of view
+function evaluate(pos) {
+  let s = 0, heavy = 0;
+  for (const p of pos.b) if (p && 'qrQR'.includes(p)) heavy += VAL[p.toLowerCase()];
+  const endgame = heavy <= 1300;
+  for (let sq = 0; sq < 64; sq++) {
+    const p = pos.b[sq];
+    if (!p) continue;
+    const t = p.toLowerCase(), w = p !== t, r = sq >> 3, f = sq & 7;
+    const v = VAL[t] + PST[t === 'k' && endgame ? 'e' : t][w ? (7 - r) * 8 + f : r * 8 + f];
+    s += w ? v : -v;
+  }
+  return s;
+}
+
+const orderKey = m => (m.captured ? 10 * VAL[m.captured.toLowerCase()] - VAL[m.piece.toLowerCase()] + 1000 : 0) + (m.promo ? 800 : 0);
+const legalAfter = (pos, m) => { const np = makeMove(pos, m); return attacked(np.b, kingSq(np, pos.turn), np.turn) ? null : np; };
+
+function quiesce(pos, alpha, beta, qd, ctx) {
+  ctx.nodes++;
+  const stand = pos.turn === 'w' ? evaluate(pos) : -evaluate(pos);
+  if (stand >= beta || qd > 6) return stand;
+  if (stand > alpha) alpha = stand;
+  const ms = pseudoMoves(pos).filter(m => m.captured || m.promo).sort((a, b) => orderKey(b) - orderKey(a));
+  for (const m of ms) {
+    const np = legalAfter(pos, m);
+    if (!np) continue;
+    const sc = -quiesce(np, -beta, -alpha, qd + 1, ctx);
+    if (sc >= beta) return sc;
+    if (sc > alpha) alpha = sc;
+  }
+  return alpha;
+}
+
+function search(pos, depth, alpha, beta, ply, ctx, first) {
+  if (depth <= 0 && (ply > 8 || !inCheck(pos))) return quiesce(pos, alpha, beta, 0, ctx);  // in check: look one more move (finds mates)
+  if (depth <= 0) depth = 1;
+  ctx.nodes++;
+  const ms = pseudoMoves(pos).sort((a, b) => orderKey(b) - orderKey(a));
+  if (first) { const i = ms.findIndex(m => m.from === first.from && m.to === first.to && m.promo === first.promo); if (i > 0) ms.unshift(ms.splice(i, 1)[0]); }
+  let best = -Infinity, legal = 0;
+  for (const m of ms) {
+    const np = legalAfter(pos, m);
+    if (!np) continue;
+    legal++;
+    const sc = -search(np, depth - 1, -beta, -alpha, ply + 1, ctx);
+    if (sc > best) { best = sc; if (!ply) ctx.best = m; }
+    if (sc > alpha) alpha = sc;
+    if (alpha >= beta) break;
+  }
+  if (!legal) return inCheck(pos) ? -MATE + ply : 0;
+  return best;
+}
+
+// analyze(pos) -> { score: centipawns for White (±MATE-n for mates), best: move or null }
+const evalCache = new Map();
+function analyze(pos, depth = 3) {
+  const key = pos.b.map(p => p || '.').join('') + pos.turn + pos.castle + pos.ep + depth;
+  if (evalCache.has(key)) return evalCache.get(key);
+  const ctx = { nodes: 0, best: null };
+  let score = 0, best = null;
+  for (let d = 1; d <= depth; d++) { score = search(pos, d, -Infinity, Infinity, 0, ctx, best); best = ctx.best; }
+  const res = { score: pos.turn === 'w' ? score : -score, best };
+  evalCache.set(key, res);
+  return res;
+}
+const isMate = s => Math.abs(s) > MATE - 1000;
+const fmtEval = s => isMate(s) && Math.abs(s) === MATE ? (s > 0 ? '1-0' : '0-1') : isMate(s) ? (s > 0 ? '' : '-') + 'M' + Math.ceil((MATE - Math.abs(s)) / 2) : (s > 0 ? '+' : '') + (s / 100).toFixed(1);
+
+// Rate a move like a coach: compare it with the engine's best move for the side that played it
+function rateMove(pos, m) {
+  const before = analyze(pos), after = analyze(makeMove(pos, m));
+  const sign = pos.turn === 'w' ? 1 : -1;
+  if (before.best && before.best.from === m.from && before.best.to === m.to) return { kind: 'best', before, after };
+  if (isMate(after.score) && after.score * sign > 0) return { kind: 'best', before, after };
+  const cap = s => Math.max(-1500, Math.min(1500, s));
+  const loss = (cap(before.score) - cap(after.score)) * sign;
+  const kind = loss <= 40 ? 'good' : loss <= 100 ? 'inaccuracy' : loss <= 250 ? 'mistake' : 'blunder';
+  return { kind, before, after, loss };
+}
+
 function buildLine(op, branchIdx) {
   const br = branchIdx >= 0 ? op.branches[branchIdx] : null;
   const src = br ? op.main.moves.slice(0, br.at).map(x => [x, false]).concat(br.moves.map(x => [x, true]))
@@ -2490,8 +2595,14 @@ function goto(ply) {
 function render(anim) {
   const cur = S.plies[S.ply - 1], lastFree = S.free[S.free.length - 1], pos = curPos();
   const targets = S.sel < 0 ? [] : legalMoves(pos).filter(m => m.from === S.sel).map(m => m.to);
-  if (lastFree) renderBoard(pos, lastFree.move, '', anim, S.sel, targets);
-  else renderBoard(pos, cur && cur.move, cur ? cur.marks : '', anim, S.sel, targets);
+  if (lastFree) {
+    renderBoard(pos, lastFree.move, lastFree.better ? lastFree.better.mark : '', anim, S.sel, targets);
+    if (lastFree.rating) drawBadge(lastFree.move.to, lastFree.rating.kind);
+  } else {
+    renderBoard(pos, cur && cur.move, cur ? cur.marks : '', anim, S.sel, targets);
+    if (cur) drawBadge(cur.move.to, bookRate(cur.note));
+  }
+  scheduleEval(anim);
   const toMove = pos.turn;
   const bar = c => `${pieceSvg(c === 'w' ? 'K' : 'k')}${c === 'w' ? 'White' : 'Black'}${c === S.op.side ? '<span class="you">You</span>' : ''}${c === toMove ? '<span class="turn">to move</span>' : ''}`;
   $('pTop').innerHTML = bar(flipped ? 'w' : 'b');
@@ -2504,7 +2615,7 @@ function render(anim) {
   shown.forEach((p, i) => {
     if (i % 2 === 0) mv += `<span class="no">${i / 2 + 1}.</span>`;
     const isFree = S.free.length > 0 && i >= S.ply, isCur = S.free.length ? i === shown.length - 1 : i === S.ply - 1;
-    mv += `<button class="mv${isCur ? ' cur' : ''}${p.branch ? ' branch' : ''}${isFree ? ' free' : ''}" data-ply="${isFree ? S.ply : i + 1}">${p.san}${p.note}${S.bi < 0 && forks.has(i + 1) ? ' <small title="A branch starts after this move">⑂</small>' : ''}</button>`;
+    mv += `<button class="mv${isCur ? ' cur' : ''}${p.branch ? ' branch' : ''}${isFree ? ' free' : ''}" data-ply="${isFree ? S.ply : i + 1}">${p.san}${p.note}${p.rating && !p.note ? `<i class="rt" style="color:${RATE[p.rating.kind][2]}">${RATE[p.rating.kind][0]}</i>` : ''}${S.bi < 0 && forks.has(i + 1) ? ' <small title="A branch starts after this move">⑂</small>' : ''}</button>`;
   });
   if (shown.length % 2) mv += '<span></span>';
   $('moves').innerHTML = mv;
@@ -2543,7 +2654,7 @@ function render(anim) {
   if (anim) { $('cat').classList.remove('bounce'); void $('cat').offsetWidth; $('cat').classList.add('bounce'); }
   const who = 'Coach Cat says' + (cur && S.bi >= 0 && cur.branch ? ` <small>· ${S.op.branches[S.bi].label}</small>` : '');
   $('explain').innerHTML = cur
-    ? `<span class="who">🐾 ${who}</span><span class="san">${moveLabel(S.ply - 1, cur.san, cur.note)}</span>${cur.text}${atEnd ? '<p class="whatnext"><b>What\'s next?</b> The book moves end here. Read the plan below, then <b>keep playing yourself</b>: click a piece, then a square. I\'ll follow along!</p>' : ''}`
+    ? `<span class="who">🐾 ${who}</span><span class="san">${moveLabel(S.ply - 1, cur.san, cur.note)}</span>${chip(bookRate(cur.note))}${cur.text}${atEnd ? '<p class="whatnext"><b>What\'s next?</b> The book moves end here. Read the plan below, then <b>keep playing yourself</b>: click a piece, then a square. I\'ll follow along!</p>' : ''}`
     : `<span class="who">🐾 Coach Cat says</span>Meow! I'm Coach Cat. Press ▶ or the → key and I'll explain every move. Watch the arrows and colored squares – they show the idea behind each move.`;
 
   // After-the-opening plan (shown at the end of a line)
@@ -2552,20 +2663,61 @@ function render(anim) {
   renderButtons();
 }
 
+// Move ratings: book moves use the lesson's own !/? marks, your own moves are rated by the engine
+const RATE = {
+  book: ['📖', 'Book move', '#a88865'], brilliant: ['!!', 'Brilliant', '#1baca6'], great: ['!', 'Great move', '#5c8bb0'],
+  best: ['★', 'Best move', '#81b64c'], good: ['✓', 'Good move', '#77915f'], inaccuracy: ['?!', 'Inaccuracy', '#f0b429'],
+  mistake: ['?', 'Mistake', '#e58f2a'], blunder: ['??', 'Blunder', '#ca3431']
+};
+const bookRate = note => ({ '!!': 'brilliant', '!': 'great', '!?': 'good', '?!': 'inaccuracy', '?': 'mistake', '??': 'blunder' })[note] || 'book';
+const chip = k => `<span class="chip" style="background:${RATE[k][2]}">${RATE[k][0]} ${RATE[k][1]}</span>`;
+function drawBadge(sq, k) {
+  const [c, r] = colRow(sq);
+  boardEl.insertAdjacentHTML('beforeend', `<div class="badge" style="left:${(c + 1) * 12.5}%;top:${r * 12.5}%;background:${RATE[k][2]}" title="${RATE[k][1]}">${RATE[k][0]}</div>`);
+}
+
+// The engine runs after the slide animation so moving stays smooth; results are cached
+let evalTimer = 0;
+function scheduleEval(anim) {
+  clearTimeout(evalTimer);
+  evalTimer = setTimeout(() => {
+    const f = S.free[S.free.length - 1];
+    if (f && !f.rating) {
+      const prev = S.free.length > 1 ? S.free[S.free.length - 2].pos : bookPos();
+      f.rating = rateMove(prev, f.move);
+      if (f.rating.kind !== 'best' && f.rating.kind !== 'good' && f.rating.before.best)
+        f.better = { san: toSan(prev, f.rating.before.best, legalMoves(prev)), mark: 'g:' + sqName(f.rating.before.best.from) + sqName(f.rating.before.best.to) };
+      return render(null);   // redraw with the rating (the eval below is cached by then)
+    }
+    const sc = analyze(curPos()).score;
+    const pct = isMate(sc) ? (sc > 0 ? 100 : 0) : 50 + 50 * (2 / (1 + Math.exp(-sc / 250)) - 1);
+    $('evalFill').style.height = pct + '%';
+    $('evalbar').classList.toggle('flip', flipped);
+    const t = $('evalTxt'), whiteUp = sc >= 0, atBottom = whiteUp !== flipped;
+    t.textContent = fmtEval(sc).replace('-', '');
+    t.style.cssText = `${atBottom ? 'bottom' : 'top'}:4px;color:${whiteUp ? '#302e2b' : '#f2f2ee'}`;
+  }, anim ? 230 : 20);
+}
+
 const nextLesson = () => OPENINGS[(OPENINGS.indexOf(S.op) + 1) % OPENINGS.length];
 const nextLessonBtn = () => `<button class="next-btn" data-next="1">Next lesson: ${nextLesson().name} →</button>`;
 
 // Free play: Coach Cat reacts to the student's own moves and keeps the plan on screen
 function renderFree(anim, line) {
   const f = S.free[S.free.length - 1], pos = f.pos, over = !legalMoves(pos).length;
-  const say = over ? (inCheck(pos) ? 'Checkmate! 🎉 What a finish.' : 'Stalemate – it\'s a draw.')
-    : /\+/.test(f.san) ? 'Check! Make sure it really helps your plan.'
+  const k = f.rating && f.rating.kind;
+  const flavor = /\+/.test(f.san) ? 'Check! Make sure it really helps your plan.'
     : f.move.castle ? 'Castled – the king is safe. Nice!'
     : f.move.captured ? 'A capture! Check what the other side can take back.'
-    : 'Good. Keep following the plan below – you play both sides here.';
-  $('cat').innerHTML = catSvg(over && inCheck(pos) ? 'star' : 'happy');
+    : 'Keep following the plan below – you play both sides here.';
+  const say = over ? (inCheck(pos) ? 'Checkmate! 🎉 What a finish.' : 'Stalemate – it\'s a draw.')
+    : !k ? 'Hmm, let me think… 🤔'
+    : k === 'best' ? 'That\'s exactly the move I would play! ' + flavor
+    : k === 'good' ? 'Solid move. ' + flavor
+    : `${k === 'blunder' ? 'Ouch!' : k === 'mistake' ? 'Careful!' : 'Not the most accurate.'} This costs about <b>${(f.rating.loss / 100).toFixed(1)}</b> pawns. Better was <b>${f.better ? f.better.san : '…'}</b> (green arrow). Press ◀ to try again.`;
+  $('cat').innerHTML = catSvg(over && inCheck(pos) || k === 'best' ? 'star' : k === 'mistake' || k === 'blunder' ? 'shock' : 'happy');
   if (anim) { $('cat').classList.remove('bounce'); void $('cat').offsetWidth; $('cat').classList.add('bounce'); }
-  $('explain').innerHTML = `<span class="who">🐾 Coach Cat says <small>· your own moves</small></span><span class="san">${moveLabel(S.ply + S.free.length - 1, f.san, '')}</span>${say}`;
+  $('explain').innerHTML = `<span class="who">🐾 Coach Cat says <small>· your own moves</small></span><span class="san">${moveLabel(S.ply + S.free.length - 1, f.san, '')}</span>${k ? chip(k) : ''}${say}`;
   $('plan').hidden = false;
   $('plan').innerHTML = `<h3>Plan to follow</h3><ul>${line.plan.map(x => `<li>${x}</li>`).join('')}</ul>` + nextLessonBtn();
   renderButtons();

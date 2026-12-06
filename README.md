@@ -16,6 +16,9 @@ Click through each move, watch the arrows and colored squares on the board, and 
 - Branches for common replies and common mistakes, plus a "Plan after the opening" at the end of every line
 - Hand-written chess rules (castling, en passant, promotion, legal-move checks), hand-drawn SVG pieces, Web Audio sounds
 - Keyboard: `→` / `←` step, `Home` / `End` jump, `F` flips the board
+- **Keep playing** after the book line ends: click a piece, then a square, and Coach Cat follows along
+- **Evaluation bar** and **move ratings** (📖 Book, ★ Best, ✓ Good, ?! Inaccuracy, ? Mistake, ?? Blunder) from a small
+  built-in engine (about club level; it judges tactics well but not deep opening theory)
 - "Mark as learned" ✓ saved in `localStorage`
 
 On load the page **replays every move of every line** with its own rules engine. Any illegal move,
