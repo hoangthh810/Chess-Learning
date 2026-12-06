@@ -16,6 +16,8 @@ Click through each move, watch the arrows and colored squares on the board, and 
 - Branches for common replies and common mistakes, plus a "Plan after the opening" at the end of every line
 - Hand-written chess rules (castling, en passant, promotion, legal-move checks), hand-drawn SVG pieces, Web Audio sounds
 - Keyboard: `→` / `←` step, `Home` / `End` jump, `F` flips the board
+- **Off-book help**: when the opponent leaves the lesson, Coach Cat names their threat, your best answer and why,
+  and suggests switching lines or lessons if the position gets tough
 - **Keep playing** after the book line ends: click a piece, then a square, and Coach Cat follows along
 - **Evaluation bar** and **move ratings** (📖 Book, ★ Best, ✓ Good, ?! Inaccuracy, ? Mistake, ?? Blunder) from a small
   built-in engine (about club level; it judges tactics well but not deep opening theory)
@@ -60,6 +62,8 @@ All lessons live in the `OPENINGS` array inside `<script id="data">`. Add one ob
   verdict – Coach Cat looks shocked on `?` and starry-eyed on `!` and checkmates.
 - **marks** (space-separated): `e2e4` = arrow, `d5` = highlighted square. Prefix a color:
   `g:` green (default), `o:` orange, `r:` red, `b:` blue – e.g. `r:c4f7 o:f7`.
+- **tips** (optional): `tips: [{ moves: 'e4 e5 Nf3 Nc6 Bb5 Nf6', text: 'Advice…', lesson: 'other-id' }]` – when a game
+  reaches those moves (e.g. the opponent leaves the lesson), Coach Cat shows the advice and an "Open lesson" button.
 - **at**: e.g. `at: 6` means the branch replaces White's 4th move (after 1.e4 e5 2.Nf3 Nc6 3.Bb5 a6).
 
 Then reload the page: the self-test reports `✅ Self-test OK` in the console, or tells you exactly

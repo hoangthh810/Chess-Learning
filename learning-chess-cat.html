@@ -116,6 +116,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .bbtn.main{background:#3a3326;border-color:var(--orange);color:#ffe2b8}
 .plan ul{margin:4px 0 0;padding-left:20px}
 .plan li{margin:3px 0}
+.playbtn{display:inline-block;margin-top:6px;background:var(--accent);color:#fff;font-weight:700;padding:4px 12px;border-radius:6px;box-shadow:0 3px 0 #5a8a2e;font-size:14px}
+.switch{margin:8px 0 0;padding:8px 10px;border-radius:7px;background:#2d3640;border:1px solid var(--blue);color:#d6e8f8;font-size:14px}
+.switch button{display:block;margin-top:6px;background:var(--blue);color:#fff;font-weight:600;padding:4px 10px;border-radius:6px;font-size:13px;text-align:left}
 .whatnext{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--line);color:#ffe2b8}
 .learn{margin:0 16px 16px;padding:11px;border-radius:8px;background:var(--accent);font-weight:700;box-shadow:0 4px 0 #5a8a2e;font-size:15px}
 .learn.done{background:var(--panel2);box-shadow:0 4px 0 #1f1e1c;color:var(--accent2)}
@@ -520,6 +523,11 @@ const OPENINGS = [
   id: 'italian-giuoco', group: 'white', side: 'w',
   name: 'Italian Game – Giuoco Piano', eco: 'C50–C54',
   intro: '<b>Who is it for:</b> White players who want a clear game with fast development. <b>Main idea:</b> the bishop on c4 aims at f7, c3 prepares d4 for a big center, you castle early and slowly build a kingside attack. The modern d3 version is solid, has few traps and is perfect for 800–1200.',
+  // tips: shown when the game reaches these moves (no matter who played them by hand)
+  tips: [
+    { moves: 'e4 e5 Nf3 Nc6 Bc4 Nf6', text: 'Black chose the <b>Two Knights Defense</b> instead of 3...Bc5. The calm answer is <b>4.d3</b> – or study it in its own lesson.', lesson: 'italian-two-knights' },
+    { moves: 'e4 e5 Nf3 Nc6 Bc4 Be7', text: 'The quiet <b>Hungarian Defense</b>. Just take the center with <b>4.d4</b> – Black is a bit passive.' }
+  ],
   main: {
     moves: [
       ['e4', 'The king pawn takes two steps: it grabs the center and opens lines for the queen and the f1 bishop.', 'e2e4 d5 f5'],
@@ -732,6 +740,9 @@ const OPENINGS = [
   id: 'ruy-lopez', group: 'white', side: 'w',
   name: 'Ruy Lopez (Spanish Game)', eco: 'C60–C99',
   intro: '<b>Who is it for:</b> White players who want a classic opening with long-term plans. <b>Main idea:</b> Bb5 attacks the c6 knight – the defender of e5. White keeps lasting pressure on e5, castles, then plays c3 + d4 for the center. The bishop often retreats to c2 to aim at Black\'s king.',
+  tips: [
+    { moves: 'e4 e5 Nf3 Nc6 Bb5 Nf6', text: 'The <b>Berlin Defense</b>. To avoid the drawish Berlin endgame, play the calm <b>4.d3</b>: keep the pieces on and build up slowly.' }
+  ],
   main: {
     moves: [
       ['e4', 'Grab the center.', 'e2e4 d5 f5'],
@@ -1017,6 +1028,9 @@ const OPENINGS = [
   id: 'london', group: 'white', side: 'w',
   name: 'London System', eco: 'D02 / A46',
   intro: '<b>Who is it for:</b> White players who want one "system" that works against almost anything. <b>Main idea:</b> d4, Bf4, e3, Nf3, c3, Bd3, Nbd2 – a rock-solid c3–d4–e3 pawn "pyramid". Then the knight jumps to e5, f4 follows, and you attack the king.',
+  tips: [
+    { moves: 'd4 d5 Bf4 c5', text: 'An early <b>...c5</b> hits d4 at once. Keep it simple: <b>3.e3</b>, and if ...Qb6 then <b>Nc3</b> (or Qc1) to cover b2. If you hate this, the <b>Queen&#39;s Gambit</b> (2.c4) avoids it.', lesson: 'queens-gambit' }
+  ],
   main: {
     moves: [
       ['d4', 'Take the center with the queen pawn.', 'd2d4 e5 c5'],
@@ -2604,6 +2618,7 @@ function setBranch(bi, ply) {
 function goto(ply) {
   ply = Math.max(0, Math.min(ply, S.plies.length));
   const wasFree = S.free.length > 0;
+  S.rejoined = false;
   S.free = []; S.sel = -1;
   const prev = wasFree ? NaN : S.ply;   // leaving free play: redraw without a slide
   S.ply = ply;
@@ -2617,7 +2632,7 @@ function render(anim) {
   const cur = S.plies[S.ply - 1], lastFree = S.free[S.free.length - 1], pos = curPos();
   const targets = S.sel < 0 ? [] : legalMoves(pos).filter(m => m.from === S.sel).map(m => m.to);
   if (lastFree) {
-    renderBoard(pos, lastFree.move, lastFree.better ? lastFree.better.mark : '', anim, S.sel, targets);
+    renderBoard(pos, lastFree.move, [lastFree.better, lastFree.reply, lastFree.threat].filter(Boolean).map(x => x.mark).join(' '), anim, S.sel, targets);
     if (lastFree.rating) drawBadge(lastFree.move, lastFree.rating.kind);
   } else {
     renderBoard(pos, cur && cur.move, cur ? cur.marks : '', anim, S.sel, targets);
@@ -2673,7 +2688,7 @@ function render(anim) {
   const mood = !cur ? 'happy' : /\?/.test(cur.note) ? 'shock' : /!/.test(cur.note) || /#/.test(cur.san) ? 'star' : 'happy';
   $('cat').innerHTML = catSvg(mood);
   if (anim) { $('cat').classList.remove('bounce'); void $('cat').offsetWidth; $('cat').classList.add('bounce'); }
-  const who = 'Coach Cat says' + (cur && S.bi >= 0 && cur.branch ? ` <small>· ${S.op.branches[S.bi].label}</small>` : '');
+  const who = 'Coach Cat says' + (S.rejoined ? ' <small>· 📖 back in the lesson!</small>' : cur && S.bi >= 0 && cur.branch ? ` <small>· ${S.op.branches[S.bi].label}</small>` : '');
   $('explain').innerHTML = cur
     ? `<span class="who">🐾 ${who}</span><span class="san">${moveLabel(S.ply - 1, cur.san, cur.note)}</span>${chip(bookRate(cur.note))}${cur.text}${atEnd ? '<p class="whatnext"><b>What\'s next?</b> The book moves end here. Read the plan below, then <b>keep playing yourself</b>: click a piece, then a square. I\'ll follow along!</p>' : ''}`
     : `<span class="who">🐾 Coach Cat says</span>Meow! I'm Coach Cat. Press ▶ or the → key and I'll explain every move. Watch the arrows and colored squares – they show the idea behind each move.`;
@@ -2725,6 +2740,13 @@ function scheduleEval(anim) {
       f.rating = rateMove(prev, f.move);
       if (f.rating.kind !== 'best' && f.rating.kind !== 'good' && f.rating.before.best)
         f.better = { san: sanOf(prev, f.rating.before.best), mark: 'g:' + sqName(f.rating.before.best.from) + sqName(f.rating.before.best.to) };
+      const rb = f.pos.turn === S.op.side && analyze(f.pos).best;
+      if (rb) {   // the opponent just moved: work out your best answer and why
+        const san = sanOf(f.pos, rb), th = threatsBy(f.pos, f.move.to)[0];
+        f.better = null;
+        f.reply = { m: rb, san, why: explainMove(f.pos, rb, san), mark: 'g:' + sqName(rb.from) + sqName(rb.to) };
+        if (th) f.threat = { text: `it attacks your ${PNAME[th.captured.toLowerCase()]} on ${sqName(th.to)}`, mark: 'r:' + sqName(th.from) + sqName(th.to) };
+      }
       return render(null);   // redraw with the rating (the eval below is cached by then)
     }
     const sc = analyze(curPos()).score;
@@ -2794,9 +2816,17 @@ function renderFree(anim, line) {
     : k === 'best' ? 'That\'s exactly the move I would play! ' + flavor
     : k === 'good' ? 'Solid move. ' + flavor
     : `${k === 'blunder' ? 'Ouch!' : k === 'mistake' ? 'Careful!' : 'Not the most accurate.'} This costs about <b>${(f.rating.loss / 100).toFixed(1)}</b> pawns. Better was <b>${f.better ? f.better.san : '…'}</b> (green arrow). Press ◀ to try again.`;
+  const side = n => n === 'w' ? 'White' : 'Black', mover = f.pos.turn === 'w' ? 'b' : 'w';
+  let sayOpp = '';
+  if (!over && k && mover !== S.op.side) {
+    sayOpp = `${side(mover)} played <b>${f.san}</b> – that's not in this lesson. ` +
+      (k === 'blunder' || k === 'mistake' ? 'It\'s a mistake – you can punish it! ' : k === 'inaccuracy' ? 'Not the best move for them. ' : 'A reasonable move. ') +
+      (f.threat ? `<b>Watch out:</b> ${f.threat.text} (red arrow). ` : '') +
+      (f.reply ? `<p class="whatnext"><b>Your best answer: ${f.reply.san}</b> (green arrow). ${f.reply.why}<br><button class="playbtn" data-play="1">▶ Play ${f.reply.san}</button></p>` : '') + switchHints(f.pos);
+  }
   $('cat').innerHTML = catSvg(over && inCheck(pos) || k === 'best' ? 'star' : k === 'mistake' || k === 'blunder' ? 'shock' : 'happy');
   if (anim) { $('cat').classList.remove('bounce'); void $('cat').offsetWidth; $('cat').classList.add('bounce'); }
-  $('explain').innerHTML = `<span class="who">🐾 Coach Cat says <small>· your own moves</small></span><span class="san">${moveLabel(S.ply + S.free.length - 1, f.san, '')}</span>${k ? chip(k) : ''}${say}`;
+  $('explain').innerHTML = `<span class="who">🐾 Coach Cat says <small>· your own moves</small></span><span class="san">${moveLabel(S.ply + S.free.length - 1, f.san, '')}</span>${k ? chip(k) : ''}${sayOpp || say}`;
   $('plan').hidden = false;
   $('plan').innerHTML = reviewHtml() + `<h3>Plan to follow</h3><ul>${line.plan.map(x => `<li>${x}</li>`).join('')}</ul>` + nextLessonBtn();
   renderButtons();
@@ -2840,12 +2870,77 @@ const back = () => {
 $('bPrev').onclick = back;
 $('plan').addEventListener('click', e => { if (e.target.closest('[data-next]')) selectOpening(nextLesson().id); });
 // Click a piece, then a square: play your own moves from any position
+const posKey = p => p.b.map(x => x || '.').join('') + p.turn + p.castle + p.ep;
+// If a move you play reaches a position from this lesson (main line or a branch), jump back into the lesson
+function findInLesson(np) {
+  const key = posKey(np), order = [S.bi, -1, ...(S.op.branches || []).map((_, i) => i)];
+  for (const bi of order) {
+    const plies = bi < 0 ? S.mainPlies : buildLine(S.op, bi).plies, i = plies.findIndex(pl => posKey(pl.pos) === key);
+    if (i >= 0) return { bi, ply: i + 1 };
+  }
+  return null;
+}
 function playFree(pos, m, legal) {
   const f = { san: toSan(pos, m, legal), note: '', move: m, pos: makeMove(pos, m) };
-  S.free.push(f); S.sel = -1;
   playSound(soundKind(f));
+  const hit = findInLesson(f.pos);
+  if (hit) { setBranch(hit.bi, hit.ply); S.rejoined = true; return render(null); }
+  S.free.push(f); S.sel = -1;
   render(m);
 }
+
+// ---- "Tough line? Try this instead": authored tips + other lessons that share your moves ----
+function switchHints(pos) {
+  const g = S.plies.slice(0, S.ply).concat(S.free).map(p => cleanSan(p.san));
+  const tips = (S.op.tips || []).filter(t => t.moves.split(' ').every((x, i) => g[i] === cleanSan(x)));
+  const me = S.op.side === 'w' ? 1 : -1, tough = analyze(pos).score * me < -50;   // you are worse by half a pawn+
+  let html = tips.map(t => `<div class="switch">💡 ${t.text}${t.lesson ? `<button data-open="${t.lesson}">Open lesson: ${OPENINGS.find(o => o.id === t.lesson).name} →</button>` : ''}</div>`).join('');
+  if (tough && !tips.length) {
+    const alts = OPENINGS.filter(o => o !== S.op && o.side === S.op.side && o.group !== 'trap').map(o => {
+      const om = o.main.moves.map(m => cleanSan(m[0])); let k = 0;
+      while (k < om.length && k < g.length && om[k] === g[k]) k++;
+      return { o, k, next: moveLabel(k, o.main.moves[k][0].replace(/[!?]+$/, '')) };
+    }).filter(x => x.k > 0 && x.k < g.length).sort((a, b) => b.k - a.k).slice(0, 2);
+    if (alts.length) html += `<div class="switch">💡 <b>Tough line?</b> This position is hard for you. If you meet it often, you can avoid it earlier:` +
+      alts.map(x => `<button data-open="${x.o.id}">${x.o.name}: play ${x.next} instead →</button>`).join('') + '</div>';
+  }
+  return html;
+}
+
+// ---- Plain-English reasons for an engine move ----
+const PNAME = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
+// Enemy pieces the piece on `sq` now attacks that are worth more or are unprotected
+function threatsBy(pos, sq) {
+  const me = colorOf(pos.b[sq]);
+  return pseudoMoves(Object.assign({}, pos, { turn: me, ep: -1 }))
+    .filter(m => m.from === sq && m.captured && m.captured.toLowerCase() !== 'k' &&
+      (VAL[m.captured.toLowerCase()] > VAL[m.piece.toLowerCase()] || !attacked(pos.b, m.to, colorOf(m.captured))))
+    .sort((a, b) => VAL[b.captured.toLowerCase()] - VAL[a.captured.toLowerCase()]);
+}
+function explainMove(pos, m, san) {
+  const np = makeMove(pos, m), me = pos.turn, opp = me === 'w' ? 'b' : 'w', t = m.piece.toLowerCase(), parts = [];
+  if (m.castle) parts.push('castle – your king gets safe and a rook joins the game');
+  else if (m.captured) {
+    const cap = m.captured.toLowerCase(), canRetake = attacked(np.b, m.to, opp);
+    parts.push(canRetake && VAL[t] >= VAL[cap] ? `trade pieces on ${sqName(m.to)}` : `win the ${PNAME[cap]} on ${sqName(m.to)}`);
+  } else if (t !== 'p' && t !== 'k' && attacked(pos.b, m.from, opp) && !attacked(np.b, m.to, opp)) parts.push(`move your ${PNAME[t]} out of danger`);
+  else if ('nb'.includes(t) && (m.from >> 3) === (me === 'w' ? 0 : 7)) parts.push(`develop your ${PNAME[t]} toward the center`);
+  else if (t === 'p' && 'cdef'.includes(FILES[m.to & 7])) parts.push('claim more space in the center');
+  if (/[+#]/.test(san)) parts.push(/#/.test(san) ? 'deliver checkmate!' : 'give check');
+  const th = threatsBy(np, m.to);
+  if (th.length && !m.captured) parts.push(`attack the ${PNAME[th[0].captured.toLowerCase()]} on ${sqName(th[0].to)}`);
+  if (!parts.length) parts.push('improve your position – it scores best for me');
+  const txt = parts.join(', and ');
+  return txt[0].toUpperCase() + txt.slice(1) + '.';
+}
+$('explain').addEventListener('click', e => {
+  const o = e.target.closest('[data-open]');
+  if (o) return selectOpening(o.dataset.open);
+  const f = S.free[S.free.length - 1];
+  if (!e.target.closest('[data-play]') || !f || !f.reply) return;
+  const legal = legalMoves(f.pos);
+  playFree(f.pos, legal.find(x => x.from === f.reply.m.from && x.to === f.reply.m.to && x.promo === f.reply.m.promo), legal);
+});
 $('lines').addEventListener('click', e => {
   const b = e.target.closest('.eline');
   if (!b) return;
