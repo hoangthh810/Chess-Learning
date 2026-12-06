@@ -4,7 +4,7 @@ A single-file, fully offline chess-opening explorer for 800–1200 rated players
 Click through each move, watch the arrows and colored squares on the board, and let
 **Coach Cat** explain the idea behind every move.
 
-**Open `learning-chess-cat.html` in Chrome or Edge – that's it.** No internet, no libraries, no build step.
+**Open `learning-chess-cat.html` in Chrome or Edge – that's it.** No internet, no build step.
 
 ## What's inside
 
@@ -19,8 +19,9 @@ Click through each move, watch the arrows and colored squares on the board, and 
 - **Off-book help**: when the opponent leaves the lesson, Coach Cat names their threat, your best answer and why,
   and suggests switching lines or lessons if the position gets tough
 - **Keep playing** after the book line ends: click a piece, then a square, and Coach Cat follows along
-- **Evaluation bar** and **move ratings** (📖 Book, ★ Best, ✓ Good, ?! Inaccuracy, ? Mistake, ?? Blunder) from a small
-  built-in engine (about club level; it judges tactics well but not deep opening theory)
+- **Evaluation bar**, **top-3 engine lines** and **move ratings** (📖 Book, ★ Best, ✓ Good, ?! Inaccuracy, ? Mistake, ?? Blunder)
+  from **Stockfish 19 (lite)**, embedded in the page as base64 WebAssembly and run in a Web Worker (depth 18, max 1.2 s per position).
+  Ratings use lost winning chances, like lichess. If the worker cannot start, a small built-in engine takes over.
 - "Mark as learned" ✓ saved in `localStorage`
 
 On load the page **replays every move of every line** with its own rules engine. Any illegal move,
@@ -68,3 +69,9 @@ All lessons live in the `OPENINGS` array inside `<script id="data">`. Add one ob
 
 Then reload the page: the self-test reports `✅ Self-test OK` in the console, or tells you exactly
 which move is wrong.
+
+## Third-party code
+
+The page embeds **Stockfish 19** ([official-stockfish/Stockfish](https://github.com/official-stockfish/Stockfish)) in the
+WebAssembly build from [stockfish.js v19.0.1](https://github.com/nmrugg/stockfish.js) by Nathan Rugg (`stockfish-19-lite-single`).
+Stockfish is free software under the **GNU GPL v3**, see `LICENSE-stockfish.txt`; its source code is available at the links above.
