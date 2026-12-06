@@ -30,6 +30,10 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .group-title{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin:14px 8px 6px;font-weight:700}
 .grp{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:10px 10px;margin-top:6px;border-radius:8px;background:var(--panel2);color:var(--text);font-weight:700}
 .grp:hover{filter:brightness(1.15)}
+.grp .ic{width:26px;height:26px;flex:none}
+.grp .ic svg{width:100%;height:100%;display:block}
+.item .sub{display:block;font-size:11.5px;color:var(--dim);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item.active .sub{color:#e9f5dc}
 .grp .arw{display:inline-block;width:12px;color:var(--dim);transition:transform .2s}
 .grp.open .arw{transform:rotate(90deg)}
 .grp .cnt{margin-left:auto;font-size:12px;font-weight:400;color:var(--dim)}
@@ -37,13 +41,17 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .item{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 10px;border-radius:7px;color:var(--muted)}
 .item:hover{background:var(--panel2);color:var(--text)}
 .item.active{background:var(--accent);color:#fff;font-weight:600}
-.item .name{flex:1}
+.item .name{flex:1;min-width:0}
 .item .check{color:var(--accent2);font-weight:700}
 .item.active .check{color:#fff}
 
 /* ---------- Center column ---------- */
 .center{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-width:0}
-.board-wrap{width:min(100%,calc(100vh - 120px));max-width:760px}
+.board-wrap{width:min(100%,calc(100vh - 190px));max-width:760px;display:flex;flex-direction:column;gap:6px}
+.pbar{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;color:var(--muted)}
+.pbar svg{width:30px;height:30px;background:var(--panel2);border-radius:6px;padding:1px}
+.pbar .you{background:var(--accent);color:#fff;font-size:11px;padding:1px 7px;border-radius:9px;text-transform:uppercase;letter-spacing:.05em}
+.pbar .turn{margin-left:auto;font-size:12px;font-weight:400;color:var(--dim)}
 .board{position:relative;width:100%;aspect-ratio:1;border-radius:6px;overflow:hidden;box-shadow:var(--shadow);user-select:none}
 .controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .btn{background:var(--panel2);padding:9px 16px;border-radius:8px;font-size:18px;min-width:52px;box-shadow:0 3px 0 #1f1e1c;transition:background .15s}
@@ -111,6 +119,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
   .info{grid-column:1 / -1}
 }
 @media (max-width:760px){
+  .pbar{font-size:13px}
   .app{grid-template-columns:1fr;padding:10px;gap:12px}
   .side{max-height:300px}
   .board-wrap{width:100%}
@@ -138,7 +147,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
   </aside>
 
   <main class="center">
-    <div class="board-wrap"><div id="board" class="board" aria-label="Chess board"></div></div>
+    <div class="board-wrap"><div class="pbar" id="pTop"></div><div id="board" class="board" aria-label="Chess board"></div><div class="pbar" id="pBot"></div></div>
     <div class="controls">
       <button class="btn" id="bStart" title="Start (Home)">⏮</button>
       <button class="btn" id="bPrev" title="Back (←)">◀</button>
@@ -2409,7 +2418,9 @@ const soundKind = p => /[+#]/.test(p.san) ? 'check' : p.move.castle ? 'castle' :
 
 /* ===== State & UI ===== */
 const $ = id => document.getElementById(id);
-const GROUPS = [['white', 'Play as White'], ['e4', 'Black vs 1.e4'], ['d4', 'Black vs 1.d4'], ['trap', 'Opening Traps']];
+const GROUPS = [['white', 'Play as White', 'K'], ['e4', 'Black vs 1.e4', 'k'], ['d4', 'Black vs 1.d4', 'p'], ['trap', 'Opening Traps', 'N']];
+// Sidebar subtitle: the first 6 half-moves, e.g. "1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5"
+const firstMoves = o => o.main.moves.slice(0, 6).map((m, i) => (i % 2 ? '' : `${i / 2 + 1}.`) + m[0].replace(/[!?]+$/, '')).join(' ');
 const S = { op: null, bi: -1, plies: [], mainPlies: [], ply: 0 };
 let openGroup = null;   // sidebar accordion: one group open at a time
 const learned = new Set(store.get('lcc.learned', []));
@@ -2418,15 +2429,15 @@ const moveLabel = (i, san, note) => `${Math.floor(i / 2) + 1}.${i % 2 ? '..' : '
 function renderList() {
   const q = $('search').value.trim().toLowerCase();
   let html = '';
-  for (const [g, title] of GROUPS) {
+  for (const [g, title, icon] of GROUPS) {
     const items = OPENINGS.filter(o => o.group === g && (o.name + ' ' + o.eco).toLowerCase().includes(q));
     if (!items.length) continue;
     const open = q || g === openGroup, total = OPENINGS.filter(o => o.group === g);
-    html += `<button class="grp${open ? ' open' : ''}" data-g="${g}" aria-expanded="${!!open}"><span class="arw">▸</span>${title}<span class="cnt">${total.filter(o => learned.has(o.id)).length}/${total.length} ✓</span></button>`;
+    html += `<button class="grp${open ? ' open' : ''}" data-g="${g}" aria-expanded="${!!open}"><span class="arw">▸</span><span class="ic">${pieceSvg(icon)}</span>${title}<span class="cnt">${total.filter(o => learned.has(o.id)).length}/${total.length} ✓</span></button>`;
     if (!open) continue;
     html += '<div class="grp-items">';
     for (const o of items)
-      html += `<button class="item${S.op === o ? ' active' : ''}" data-id="${o.id}"><span class="name">${o.name}</span>${learned.has(o.id) ? '<span class="check" title="Learned">✓</span>' : ''}</button>`;
+      html += `<button class="item${S.op === o ? ' active' : ''}" data-id="${o.id}"><span class="name">${o.name}<span class="sub">${o.eco} · ${firstMoves(o)}</span></span>${learned.has(o.id) ? '<span class="check" title="Learned">✓</span>' : ''}</button>`;
     html += '</div>';
   }
   $('list').innerHTML = html || '<div class="group-title">Nothing found</div>';
@@ -2465,6 +2476,10 @@ function goto(ply) {
 function render(anim) {
   const cur = S.plies[S.ply - 1];
   renderBoard(cur ? cur.pos : startPos(), cur && cur.move, cur ? cur.marks : '', anim);
+  const toMove = (cur ? cur.pos : startPos()).turn;
+  const bar = c => `${pieceSvg(c === 'w' ? 'K' : 'k')}${c === 'w' ? 'White' : 'Black'}${c === S.op.side ? '<span class="you">You</span>' : ''}${c === toMove ? '<span class="turn">to move</span>' : ''}`;
+  $('pTop').innerHTML = bar(flipped ? 'w' : 'b');
+  $('pBot').innerHTML = bar(flipped ? 'b' : 'w');
 
   // Move list
   const forks = new Set((S.op.branches || []).map(b => b.at));
