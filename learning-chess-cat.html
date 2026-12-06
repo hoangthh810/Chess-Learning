@@ -74,6 +74,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .mv:hover{background:#4a4845}
 .mv.cur{background:#5d5b57;color:#fff}
 .mv.branch{color:var(--orange)}
+.mv.free{color:#9fd0ff}
+.next-btn{margin-top:8px;width:100%;background:var(--accent);color:#fff;font-weight:700;padding:8px;border-radius:7px;box-shadow:0 3px 0 #5a8a2e}
 .explain{font-size:15px;min-height:70px}
 .guide{display:flex;gap:10px;align-items:flex-start}
 .cat{flex:none;width:84px;height:84px;margin-top:4px;transition:transform .25s}
@@ -90,6 +92,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .bbtn.main{background:#3a3326;border-color:var(--orange);color:#ffe2b8}
 .plan ul{margin:4px 0 0;padding-left:20px}
 .plan li{margin:3px 0}
+.whatnext{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--line);color:#ffe2b8}
 .learn{margin:0 16px 16px;padding:11px;border-radius:8px;background:var(--accent);font-weight:700;box-shadow:0 4px 0 #5a8a2e;font-size:15px}
 .learn.done{background:var(--panel2);box-shadow:0 4px 0 #1f1e1c;color:var(--accent2)}
 .errors{display:none;background:#5c1f1b;border:1px solid var(--red);color:#ffd5d1;padding:10px 12px;border-radius:8px;font-size:13px;white-space:pre-wrap;max-height:160px;overflow:auto}
@@ -99,6 +102,10 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .sq{position:absolute;width:12.5%;height:12.5%}
 .sq.l{background:var(--light)} .sq.d{background:var(--dark)}
 .sq .hl{position:absolute;inset:0}
+.board{cursor:pointer}
+.hl.sel{background:rgba(255,255,51,.6)}
+.hl.dot{background:radial-gradient(circle,rgba(0,0,0,.22) 0 17%,transparent 19%)}
+.hl.ring{background:radial-gradient(circle,transparent 0 79%,rgba(0,0,0,.22) 81%)}
 .hl.last{background:rgba(255,255,51,.42)}
 .hl.check{background:radial-gradient(circle,rgba(255,40,30,.95) 0%,rgba(230,20,10,.75) 35%,rgba(200,0,0,0) 75%)}
 .hl.m-g{background:rgba(120,200,90,.45);box-shadow:inset 0 0 0 4px rgba(60,140,40,.85)}
@@ -2342,7 +2349,7 @@ function arrowSvg({ from, to, color }) {
 }
 
 /* render(pos, lastMove, marksStr, anim): anim = {from,to,castle?} slides a piece forward, {back:true,...} slides it back */
-function renderBoard(pos, lastMove, marksStr, anim) {
+function renderBoard(pos, lastMove, marksStr, anim, sel = -1, targets = []) {
   const { arrows, squares } = parseMarks(marksStr);
   const checkSq = inCheck(pos) ? kingSq(pos, pos.turn) : -1;
   let html = '';
@@ -2352,6 +2359,8 @@ function renderBoard(pos, lastMove, marksStr, anim) {
     if (lastMove && (sq === lastMove.from || sq === lastMove.to)) inner += '<div class="hl last"></div>';
     for (const s of squares) if (s.sq === sq) inner += `<div class="hl m-${s.color}"></div>`;
     if (sq === checkSq) inner += '<div class="hl check"></div>';
+    if (sq === sel) inner += '<div class="hl sel"></div>';
+    if (targets.includes(sq)) inner += `<div class="hl ${pos.b[sq] ? 'ring' : 'dot'}"></div>`;
     if (c === 0) inner += `<span class="coord rk">${rk + 1}</span>`;
     if (r === 7) inner += `<span class="coord fl">${FILES[f]}</span>`;
     html += `<div class="sq ${(f + rk) % 2 ? 'l' : 'd'}" style="left:${c * 12.5}%;top:${r * 12.5}%">${inner}</div>`;
@@ -2421,7 +2430,10 @@ const $ = id => document.getElementById(id);
 const GROUPS = [['white', 'Play as White', 'K'], ['e4', 'Black vs 1.e4', 'k'], ['d4', 'Black vs 1.d4', 'p'], ['trap', 'Opening Traps', 'N']];
 // Sidebar subtitle: the first 6 half-moves, e.g. "1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5"
 const firstMoves = o => o.main.moves.slice(0, 6).map((m, i) => (i % 2 ? '' : `${i / 2 + 1}.`) + m[0].replace(/[!?]+$/, '')).join(' ');
-const S = { op: null, bi: -1, plies: [], mainPlies: [], ply: 0 };
+// free: moves the student plays on their own after leaving the book line; sel: selected square
+const S = { op: null, bi: -1, plies: [], mainPlies: [], ply: 0, free: [], sel: -1 };
+const bookPos = () => S.ply ? S.plies[S.ply - 1].pos : startPos();
+const curPos = () => S.free.length ? S.free[S.free.length - 1].pos : bookPos();
 let openGroup = null;   // sidebar accordion: one group open at a time
 const learned = new Set(store.get('lcc.learned', []));
 const moveLabel = (i, san, note) => `${Math.floor(i / 2) + 1}.${i % 2 ? '..' : ''} ${san}${note || ''}`;
@@ -2465,7 +2477,9 @@ function setBranch(bi, ply) {
 
 function goto(ply) {
   ply = Math.max(0, Math.min(ply, S.plies.length));
-  const prev = S.ply;
+  const wasFree = S.free.length > 0;
+  S.free = []; S.sel = -1;
+  const prev = wasFree ? NaN : S.ply;   // leaving free play: redraw without a slide
   S.ply = ply;
   let anim = null;
   if (ply === prev + 1) { anim = S.plies[ply - 1].move; playSound(soundKind(S.plies[ply - 1])); }
@@ -2474,9 +2488,11 @@ function goto(ply) {
 }
 
 function render(anim) {
-  const cur = S.plies[S.ply - 1];
-  renderBoard(cur ? cur.pos : startPos(), cur && cur.move, cur ? cur.marks : '', anim);
-  const toMove = (cur ? cur.pos : startPos()).turn;
+  const cur = S.plies[S.ply - 1], lastFree = S.free[S.free.length - 1], pos = curPos();
+  const targets = S.sel < 0 ? [] : legalMoves(pos).filter(m => m.from === S.sel).map(m => m.to);
+  if (lastFree) renderBoard(pos, lastFree.move, '', anim, S.sel, targets);
+  else renderBoard(pos, cur && cur.move, cur ? cur.marks : '', anim, S.sel, targets);
+  const toMove = pos.turn;
   const bar = c => `${pieceSvg(c === 'w' ? 'K' : 'k')}${c === 'w' ? 'White' : 'Black'}${c === S.op.side ? '<span class="you">You</span>' : ''}${c === toMove ? '<span class="turn">to move</span>' : ''}`;
   $('pTop').innerHTML = bar(flipped ? 'w' : 'b');
   $('pBot').innerHTML = bar(flipped ? 'b' : 'w');
@@ -2484,11 +2500,13 @@ function render(anim) {
   // Move list
   const forks = new Set((S.op.branches || []).map(b => b.at));
   let mv = '';
-  S.plies.forEach((p, i) => {
+  const shown = S.free.length ? S.plies.slice(0, S.ply).concat(S.free) : S.plies;
+  shown.forEach((p, i) => {
     if (i % 2 === 0) mv += `<span class="no">${i / 2 + 1}.</span>`;
-    mv += `<button class="mv${i === S.ply - 1 ? ' cur' : ''}${p.branch ? ' branch' : ''}" data-ply="${i + 1}">${p.san}${p.note}${S.bi < 0 && forks.has(i + 1) ? ' <small title="A branch starts after this move">⑂</small>' : ''}</button>`;
+    const isFree = S.free.length > 0 && i >= S.ply, isCur = S.free.length ? i === shown.length - 1 : i === S.ply - 1;
+    mv += `<button class="mv${isCur ? ' cur' : ''}${p.branch ? ' branch' : ''}${isFree ? ' free' : ''}" data-ply="${isFree ? S.ply : i + 1}">${p.san}${p.note}${S.bi < 0 && forks.has(i + 1) ? ' <small title="A branch starts after this move">⑂</small>' : ''}</button>`;
   });
-  if (S.plies.length % 2) mv += '<span></span>';
+  if (shown.length % 2) mv += '<span></span>';
   $('moves').innerHTML = mv;
   const curBtn = $('moves').querySelector('.mv.cur'), box = $('moves');
   if (curBtn) {
@@ -2500,7 +2518,9 @@ function render(anim) {
   const brs = (S.op.branches || []).map((b, i) => ({ b, i }));
   const here = brs.filter(x => x.b.at === S.ply);
   let bh = '';
-  if (here.length) {
+  if (S.free.length) {
+    bh += `<button class="bbtn main" data-lesson="1">↩ Back to the lesson moves</button>`;
+  } else if (here.length) {
     const mainNext = S.mainPlies[S.ply];
     bh += '<div class="box"><h3>Choose a path</h3><div class="branches">';
     if (mainNext) bh += `<button class="bbtn main" data-bi="-1">▶ Main line: ${moveLabel(S.ply, mainNext.san, mainNext.note)}</button>`;
@@ -2511,27 +2531,50 @@ function render(anim) {
     for (const { b, i } of brs) bh += `<button class="bbtn" data-bi="${i}">⑂ ${b.label}</button>`;
     bh += '</div></div>';
   }
-  if (S.bi >= 0) bh += `<button class="bbtn main" data-back="1">↩ Back to main line</button>`;
+  if (S.bi >= 0 && !S.free.length) bh += `<button class="bbtn main" data-back="1">↩ Back to main line</button>`;
   $('branches').innerHTML = bh;
 
   // Coach Cat explains the current move
+  const atEnd = S.ply === S.plies.length && S.plies.length > 0;
+  const line = S.bi < 0 ? S.op.main : S.op.branches[S.bi];
+  if (S.free.length) return renderFree(anim, line);
   const mood = !cur ? 'happy' : /\?/.test(cur.note) ? 'shock' : /!/.test(cur.note) || /#/.test(cur.san) ? 'star' : 'happy';
   $('cat').innerHTML = catSvg(mood);
   if (anim) { $('cat').classList.remove('bounce'); void $('cat').offsetWidth; $('cat').classList.add('bounce'); }
   const who = 'Coach Cat says' + (cur && S.bi >= 0 && cur.branch ? ` <small>· ${S.op.branches[S.bi].label}</small>` : '');
   $('explain').innerHTML = cur
-    ? `<span class="who">🐾 ${who}</span><span class="san">${moveLabel(S.ply - 1, cur.san, cur.note)}</span>${cur.text}`
+    ? `<span class="who">🐾 ${who}</span><span class="san">${moveLabel(S.ply - 1, cur.san, cur.note)}</span>${cur.text}${atEnd ? '<p class="whatnext"><b>What\'s next?</b> The book moves end here. Read the plan below, then <b>keep playing yourself</b>: click a piece, then a square. I\'ll follow along!</p>' : ''}`
     : `<span class="who">🐾 Coach Cat says</span>Meow! I'm Coach Cat. Press ▶ or the → key and I'll explain every move. Watch the arrows and colored squares – they show the idea behind each move.`;
 
   // After-the-opening plan (shown at the end of a line)
-  const atEnd = S.ply === S.plies.length && S.plies.length > 0;
-  const line = S.bi < 0 ? S.op.main : S.op.branches[S.bi];
   $('plan').hidden = !atEnd;
-  if (atEnd) $('plan').innerHTML = `<h3>${S.op.group === 'trap' || /#/.test(S.plies[S.ply - 1].san) ? 'Lessons learned' : 'Plan after the opening'}</h3><ul>${line.plan.map(x => `<li>${x}</li>`).join('')}</ul>`;
+  if (atEnd) $('plan').innerHTML = `<h3>${S.op.group === 'trap' || /#/.test(S.plies[S.ply - 1].san) ? 'Lessons learned' : 'Plan after the opening'}</h3><ul>${line.plan.map(x => `<li>${x}</li>`).join('')}</ul>` + nextLessonBtn();
+  renderButtons();
+}
 
-  // Buttons
-  $('bStart').disabled = $('bPrev').disabled = S.ply === 0;
-  $('bNext').disabled = $('bEnd').disabled = S.ply === S.plies.length;
+const nextLesson = () => OPENINGS[(OPENINGS.indexOf(S.op) + 1) % OPENINGS.length];
+const nextLessonBtn = () => `<button class="next-btn" data-next="1">Next lesson: ${nextLesson().name} →</button>`;
+
+// Free play: Coach Cat reacts to the student's own moves and keeps the plan on screen
+function renderFree(anim, line) {
+  const f = S.free[S.free.length - 1], pos = f.pos, over = !legalMoves(pos).length;
+  const say = over ? (inCheck(pos) ? 'Checkmate! 🎉 What a finish.' : 'Stalemate – it\'s a draw.')
+    : /\+/.test(f.san) ? 'Check! Make sure it really helps your plan.'
+    : f.move.castle ? 'Castled – the king is safe. Nice!'
+    : f.move.captured ? 'A capture! Check what the other side can take back.'
+    : 'Good. Keep following the plan below – you play both sides here.';
+  $('cat').innerHTML = catSvg(over && inCheck(pos) ? 'star' : 'happy');
+  if (anim) { $('cat').classList.remove('bounce'); void $('cat').offsetWidth; $('cat').classList.add('bounce'); }
+  $('explain').innerHTML = `<span class="who">🐾 Coach Cat says <small>· your own moves</small></span><span class="san">${moveLabel(S.ply + S.free.length - 1, f.san, '')}</span>${say}`;
+  $('plan').hidden = false;
+  $('plan').innerHTML = `<h3>Plan to follow</h3><ul>${line.plan.map(x => `<li>${x}</li>`).join('')}</ul>` + nextLessonBtn();
+  renderButtons();
+}
+
+function renderButtons() {
+  $('bStart').disabled = $('bPrev').disabled = S.ply === 0 && !S.free.length;
+  $('bNext').disabled = S.ply === S.plies.length || S.free.length > 0;
+  $('bEnd').disabled = S.ply === S.plies.length && !S.free.length;
   const done = learned.has(S.op.id);
   $('bLearn').textContent = done ? '✓ Learned (click to unmark)' : '✓ Mark as learned';
   $('bLearn').classList.toggle('done', done);
@@ -2550,6 +2593,7 @@ $('moves').addEventListener('click', e => { const b = e.target.closest('.mv'); i
 $('branches').addEventListener('click', e => {
   const b = e.target.closest('.bbtn');
   if (!b) return;
+  if (b.dataset.lesson) { goto(S.ply); return; }
   if (b.dataset.back) { const at = S.op.branches[S.bi].at; setBranch(-1, Math.min(S.ply, at)); return; }
   const bi = +b.dataset.bi, at = bi < 0 ? S.ply : S.op.branches[bi].at;
   S.ply = at;          // stand on the branch point, then play the branch's first move (animated)
@@ -2557,7 +2601,30 @@ $('branches').addEventListener('click', e => {
   goto(at + 1);
 });
 $('bStart').onclick = () => goto(0);
-$('bPrev').onclick = () => goto(S.ply - 1);
+const back = () => {
+  if (!S.free.length) return goto(S.ply - 1);
+  const f = S.free.pop(); S.sel = -1;
+  render(Object.assign({ back: true }, f.move));
+};
+$('bPrev').onclick = back;
+$('plan').addEventListener('click', e => { if (e.target.closest('[data-next]')) selectOpening(nextLesson().id); });
+// Click a piece, then a square: play your own moves from any position
+boardEl.addEventListener('click', e => {
+  const r = boardEl.getBoundingClientRect();
+  const c = Math.floor((e.clientX - r.left) / r.width * 8), row = Math.floor((e.clientY - r.top) / r.height * 8);
+  if (c < 0 || c > 7 || row < 0 || row > 7) return;
+  const sq = flipped ? row * 8 + 7 - c : (7 - row) * 8 + c;
+  const pos = curPos(), legal = legalMoves(pos);
+  const m = legal.find(x => x.from === S.sel && x.to === sq && (!x.promo || /q/i.test(x.promo)));
+  if (m) {
+    const f = { san: toSan(pos, m, legal), note: '', move: m, pos: makeMove(pos, m) };
+    S.free.push(f); S.sel = -1;
+    playSound(soundKind(f));
+    return render(m);
+  }
+  S.sel = S.sel !== sq && legal.some(x => x.from === sq) ? sq : -1;
+  render(null);
+});
 $('bNext').onclick = () => goto(S.ply + 1);
 $('bEnd').onclick = () => goto(S.plies.length);
 $('bFlip').onclick = flip;
@@ -2570,8 +2637,8 @@ $('bLearn').onclick = () => {
 document.addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' || e.ctrlKey || e.altKey || e.metaKey) return;
   const k = e.key;
-  if (k === 'ArrowRight') goto(S.ply + 1);
-  else if (k === 'ArrowLeft') goto(S.ply - 1);
+  if (k === 'ArrowRight') { if (!S.free.length) goto(S.ply + 1); }
+  else if (k === 'ArrowLeft') back();
   else if (k === 'Home') goto(0);
   else if (k === 'End') goto(S.plies.length);
   else if (k === 'f' || k === 'F') flip();
