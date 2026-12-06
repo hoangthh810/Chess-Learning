@@ -58,6 +58,19 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .badge svg{width:100%;height:100%;display:block}
 .chip svg{width:17px;height:17px;vertical-align:-4px;margin:0 2px 0 -5px}
 .chip{display:inline-block;white-space:nowrap;color:#fff;font-size:12px;font-weight:700;padding:1px 8px;border-radius:10px;margin-right:6px;vertical-align:1px}
+.box h3 small{text-transform:none;letter-spacing:0;font-weight:400;float:right}
+.eline{display:flex;gap:8px;align-items:center;width:100%;text-align:left;padding:3px 4px;border-radius:5px;font-size:13.5px}
+.eline:hover{background:#4a4845}
+.eline .ev{flex:none;min-width:46px;text-align:center;font-weight:700;border-radius:4px;padding:1px 4px;font-size:12.5px}
+.ev.w{background:#f2f2ee;color:#302e2b} .ev.b{background:#1f1e1c;color:#f2f2ee}
+.eline .pv{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.eline .pv b{color:#fff}
+.thinking{color:var(--dim);font-size:13px;padding:3px 4px}
+.review{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;font-size:13px;margin-bottom:10px}
+.review .cnt{display:flex;flex-wrap:wrap;gap:8px}
+.review .cnt span{display:inline-flex;align-items:center;gap:3px}
+.review svg{width:18px;height:18px}
+.mv .rt svg{width:15px;height:15px;vertical-align:-3px}
 .mv .rt{font-style:normal;margin-left:3px}
 .pbar{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;color:var(--muted)}
 .pbar svg{width:30px;height:30px;background:var(--panel2);border-radius:6px;padding:1px}
@@ -186,6 +199,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
       <div class="title-row"><h2 id="oName"></h2><span id="oEco" class="eco"></span></div>
       <p id="oIntro" class="intro"></p>
       <div class="box"><h3>Moves</h3><div id="moves" class="moves"></div></div>
+      <div class="box"><h3>Engine lines <small>Coach Cat engine · depth 3</small></h3><div id="lines"></div></div>
       <div id="branches" class="branches"></div>
       <div class="guide">
         <div id="cat" class="cat" aria-hidden="true"></div>
@@ -2622,7 +2636,7 @@ function render(anim) {
   shown.forEach((p, i) => {
     if (i % 2 === 0) mv += `<span class="no">${i / 2 + 1}.</span>`;
     const isFree = S.free.length > 0 && i >= S.ply, isCur = S.free.length ? i === shown.length - 1 : i === S.ply - 1;
-    mv += `<button class="mv${isCur ? ' cur' : ''}${p.branch ? ' branch' : ''}${isFree ? ' free' : ''}" data-ply="${isFree ? S.ply : i + 1}">${p.san}${p.note}${p.rating && !p.note ? `<i class="rt" style="color:${RATE[p.rating.kind][2]}">${RATE[p.rating.kind][0]}</i>` : ''}${S.bi < 0 && forks.has(i + 1) ? ' <small title="A branch starts after this move">⑂</small>' : ''}</button>`;
+    mv += `<button class="mv${isCur ? ' cur' : ''}${p.branch ? ' branch' : ''}${isFree ? ' free' : ''}" data-ply="${isFree ? S.ply : i + 1}">${p.san}${p.note}${p.rating && !p.note ? `<i class="rt" title="${RATE[p.rating.kind][1]}">${ratingSvg(p.rating.kind)}</i>` : ''}${S.bi < 0 && !isFree && forks.has(i + 1) ? ' <small title="A branch starts after this move">⑂</small>' : ''}</button>`;
   });
   if (shown.length % 2) mv += '<span></span>';
   $('moves').innerHTML = mv;
@@ -2698,15 +2712,19 @@ function drawBadge(move, k) {
 
 // The engine runs after the slide animation so moving stays smooth; results are cached
 let evalTimer = 0;
+// SAN for an engine move: use the matching legal-move object so disambiguation is right
+const sanOf = (pos, m) => { const l = legalMoves(pos); return toSan(pos, l.find(x => x.from === m.from && x.to === m.to && x.promo === m.promo), l); };
 function scheduleEval(anim) {
   clearTimeout(evalTimer);
+  linesJob++;   // cancel a running lines search for the old position
+  $('lines').innerHTML = '<div class="thinking">Coach Cat is thinking… 🤔</div>';
   evalTimer = setTimeout(() => {
     const f = S.free[S.free.length - 1];
     if (f && !f.rating) {
       const prev = S.free.length > 1 ? S.free[S.free.length - 2].pos : bookPos();
       f.rating = rateMove(prev, f.move);
       if (f.rating.kind !== 'best' && f.rating.kind !== 'good' && f.rating.before.best)
-        f.better = { san: toSan(prev, f.rating.before.best, legalMoves(prev)), mark: 'g:' + sqName(f.rating.before.best.from) + sqName(f.rating.before.best.to) };
+        f.better = { san: sanOf(prev, f.rating.before.best), mark: 'g:' + sqName(f.rating.before.best.from) + sqName(f.rating.before.best.to) };
       return render(null);   // redraw with the rating (the eval below is cached by then)
     }
     const sc = analyze(curPos()).score;
@@ -2716,7 +2734,48 @@ function scheduleEval(anim) {
     const t = $('evalTxt'), whiteUp = sc >= 0, atBottom = whiteUp !== flipped;
     t.textContent = fmtEval(sc).replace('-', '');
     t.style.cssText = `${atBottom ? 'bottom' : 'top'}:4px;color:${whiteUp ? '#302e2b' : '#f2f2ee'}`;
+    runLines();
   }, anim ? 230 : 20);
+}
+
+// Top 3 engine lines, searched a few moves at a time so the page never freezes
+let linesJob = 0;
+function runLines() {
+  const job = ++linesJob, pos = curPos(), legal = legalMoves(pos), out = [], box = $('lines');
+  if (!legal.length) { box.innerHTML = `<div class="thinking">Game over – ${inCheck(pos) ? 'checkmate' : 'stalemate'}.</div>`; return; }
+  box.innerHTML = '<div class="thinking">Coach Cat is thinking… 🤔</div>';
+  let i = 0;
+  const step = () => {
+    if (job !== linesJob) return;   // the position changed: drop this search
+    const t0 = performance.now();
+    while (i < legal.length && performance.now() - t0 < 15) { const m = legal[i++]; out.push({ m, np: makeMove(pos, m), r: analyze(makeMove(pos, m), 2) }); }
+    if (i < legal.length) return setTimeout(step, 0);
+    const sg = pos.turn === 'w' ? 1 : -1;
+    out.sort((a, b) => (b.r.score - a.r.score) * sg);
+    box.innerHTML = out.slice(0, 3).map(x => lineHtml(pos, legal, x)).join('');
+  };
+  setTimeout(step, 0);
+}
+function lineHtml(pos, legal, x) {
+  const sans = [toSan(pos, x.m, legal)];
+  let p = x.np, b = x.r.best;
+  for (let d = 1; b && d >= 0; d--) { sans.push(sanOf(p, b)); p = makeMove(p, b); b = d ? analyze(p, d).best : null; }
+  const base = S.ply + S.free.length;
+  const pv = sans.map((s, j) => { const k = base + j; return (k % 2 === 0 ? `${k / 2 + 1}. ` : j === 0 ? `${(k + 1) / 2}... ` : '') + (j ? s : `<b>${s}</b>`); }).join(' ');
+  const sc = x.r.score;
+  return `<button class="eline" data-from="${x.m.from}" data-to="${x.m.to}" data-promo="${x.m.promo || ''}" title="Click to play this move"><span class="ev ${sc >= 0 ? 'w' : 'b'}">${fmtEval(sc)}</span><span class="pv">${pv}</span></button>`;
+}
+
+// Game-review style summary of your own moves, per side
+function reviewHtml() {
+  const kinds = ['best', 'good', 'inaccuracy', 'mistake', 'blunder'];
+  const rows = ['w', 'b'].map(c => {
+    const mine = S.free.filter((f, i) => ((S.ply + i) % 2 === 0) === (c === 'w') && f.rating);
+    if (!mine.length) return '';
+    const cnt = kinds.map(k => [k, mine.filter(f => f.rating.kind === k).length]).filter(([, n]) => n);
+    return `<b>${c === 'w' ? 'White' : 'Black'}</b><span class="cnt">${cnt.map(([k, n]) => `<span title="${RATE[k][1]}">${ratingSvg(k)}${n}</span>`).join('')}</span>`;
+  }).join('');
+  return rows ? `<h3>Your moves – review</h3><div class="review">${rows}</div>` : '';
 }
 
 const nextLesson = () => OPENINGS[(OPENINGS.indexOf(S.op) + 1) % OPENINGS.length];
@@ -2739,7 +2798,7 @@ function renderFree(anim, line) {
   if (anim) { $('cat').classList.remove('bounce'); void $('cat').offsetWidth; $('cat').classList.add('bounce'); }
   $('explain').innerHTML = `<span class="who">🐾 Coach Cat says <small>· your own moves</small></span><span class="san">${moveLabel(S.ply + S.free.length - 1, f.san, '')}</span>${k ? chip(k) : ''}${say}`;
   $('plan').hidden = false;
-  $('plan').innerHTML = `<h3>Plan to follow</h3><ul>${line.plan.map(x => `<li>${x}</li>`).join('')}</ul>` + nextLessonBtn();
+  $('plan').innerHTML = reviewHtml() + `<h3>Plan to follow</h3><ul>${line.plan.map(x => `<li>${x}</li>`).join('')}</ul>` + nextLessonBtn();
   renderButtons();
 }
 
@@ -2781,6 +2840,19 @@ const back = () => {
 $('bPrev').onclick = back;
 $('plan').addEventListener('click', e => { if (e.target.closest('[data-next]')) selectOpening(nextLesson().id); });
 // Click a piece, then a square: play your own moves from any position
+function playFree(pos, m, legal) {
+  const f = { san: toSan(pos, m, legal), note: '', move: m, pos: makeMove(pos, m) };
+  S.free.push(f); S.sel = -1;
+  playSound(soundKind(f));
+  render(m);
+}
+$('lines').addEventListener('click', e => {
+  const b = e.target.closest('.eline');
+  if (!b) return;
+  const pos = curPos(), legal = legalMoves(pos);
+  const m = legal.find(x => x.from === +b.dataset.from && x.to === +b.dataset.to && (x.promo || '') === b.dataset.promo);
+  if (m) playFree(pos, m, legal);
+});
 boardEl.addEventListener('click', e => {
   const r = boardEl.getBoundingClientRect();
   const c = Math.floor((e.clientX - r.left) / r.width * 8), row = Math.floor((e.clientY - r.top) / r.height * 8);
@@ -2788,12 +2860,7 @@ boardEl.addEventListener('click', e => {
   const sq = flipped ? row * 8 + 7 - c : (7 - row) * 8 + c;
   const pos = curPos(), legal = legalMoves(pos);
   const m = legal.find(x => x.from === S.sel && x.to === sq && (!x.promo || /q/i.test(x.promo)));
-  if (m) {
-    const f = { san: toSan(pos, m, legal), note: '', move: m, pos: makeMove(pos, m) };
-    S.free.push(f); S.sel = -1;
-    playSound(soundKind(f));
-    return render(m);
-  }
+  if (m) return playFree(pos, m, legal);
   S.sel = S.sel !== sq && legal.some(x => x.from === sq) ? sq : -1;
   render(null);
 });
