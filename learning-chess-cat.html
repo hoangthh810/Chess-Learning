@@ -1789,7 +1789,459 @@ const OPENINGS = [
     }
   ]
 },
-/*__OPENINGS__*/
+/* ================= OPENING TRAPS ================= */
+{
+  id: 'trap-legal', group: 'trap', side: 'w',
+  name: "Legal's Mate", eco: 'C41',
+  intro: '<b>How it works:</b> Black pins the f3 knight with ...Bg4 and thinks it can\'t move. But the pin is only on the <b>queen</b>, not the king! White moves the knight anyway, "giving" the queen – if Black takes it, Bxf7+ and Nd5 is checkmate. <b>Victim\'s mistake:</b> 5...Bxd1??. <b>Lesson:</b> a pin to the queen is not absolute.',
+  main: {
+    moves: [
+      ['e4', 'White takes the center.', 'e2e4'],
+      ['e5', 'Black mirrors.', 'e7e5'],
+      ['Nf3', 'Attack e5.', 'g1f3 o:f3e5'],
+      ['d6', 'Philidor-style: defend e5 with a pawn.', 'd7d6 e5'],
+      ['Bc4', 'The bishop aims at f7.', 'f1c4 r:c4f7'],
+      ['Bg4', 'Black pins the f3 knight to the queen.', 'c8g4 r:g4d1'],
+      ['Nc3', 'Develop – and quietly prepare Nd5.', 'b1c3 o:c3d5'],
+      ['g6?', 'A slow move. Black doesn\'t see the danger around f7 and d5.', 'g7g6'],
+      ['Nxe5!', 'The surprise: the "pinned" knight moves and offers the queen!', 'f3e5 r:g4d1 r:e5f7'],
+      ['Bxd1??', 'The victim grabs the queen – the fatal mistake.', 'g4d1'],
+      ['Bxf7+', 'Check! The king has only one square.', 'c4f7 r:f7e8'],
+      ['Ke7', 'Forced.', 'e8e7'],
+      ['Nd5#', 'Checkmate with three minor pieces – Legal\'s Mate!', 'c3d5 r:e7 r:d5e7 b:e5d7 b:f7e6']
+    ],
+    plan: [
+      'If you\'re Black: after 5.Nxe5 play <b>5...dxe5</b> 6.Qxg4 – you lose only a pawn.',
+      'Better still, play ...Nf6 or ...Nc6 instead of 4...g6 so d5 and e5 are covered.',
+      'If you\'re White: this trap works when the enemy queen-pin bishop is undefended and f7 is weak.',
+      'Big lesson: a piece pinned to the queen CAN move – check what happens if it does.'
+    ]
+  },
+  branches: [
+    {
+      label: 'Avoid it: 5...dxe5 (don\'t take the queen)', at: 9,
+      moves: [
+        ['dxe5', 'Black takes the knight instead of the queen.', 'd6e5'],
+        ['Qxg4', 'White takes the g4 bishop. White is one pawn up, but there\'s no mate.', 'd1g4'],
+        ['Nf6', 'Black develops and hits the queen.', 'g8f6 o:f6g4'],
+        ['Qe2', 'The queen retreats. Black is a pawn down but still in the game.', 'g4e2']
+      ],
+      plan: [
+        'Develop quickly (...Nc6, ...Bg7, ...O-O) and fight on.',
+        'Lesson: when your opponent "blunders" the queen, look for the trick first.'
+      ]
+    },
+    {
+      label: 'Safer for Black: 4...Nf6', at: 7,
+      moves: [
+        ['Nf6', 'Now d5 is covered by the f6 knight – Legal\'s Mate no longer works.', 'g8f6 f6d5'],
+        ['h3', 'White asks the bishop.', 'h2h3 o:h3g4'],
+        ['Bh5', 'Keep the pin.', 'g4h5'],
+        ['d3', 'White develops calmly.', 'd2d3'],
+        ['Be7', 'Black develops.', 'f8e7'],
+        ['O-O', 'White castles.', 'e1g1'],
+        ['O-O', 'Black castles – a normal game.', 'e8g8']
+      ],
+      plan: [
+        'Black: ...c6 and ...Nbd7 for a solid setup.',
+        'White: Be3, Nh2 or g4 to break the pin.',
+        'Lesson: develop pieces that guard key squares (d5, f7) before making slow pawn moves.'
+      ]
+    }
+  ]
+},
+{
+  id: 'trap-fried-liver', group: 'trap', side: 'w',
+  name: 'Fried Liver Attack', eco: 'C57',
+  intro: '<b>How it works:</b> in the Two Knights, after 4.Ng5 d5 5.exd5, Black recaptures with the knight. White sacrifices the knight on f7 to drag Black\'s king into the center, then attacks it with queen and pieces. <b>Victim\'s mistake:</b> 5...Nxd5?. <b>How to avoid:</b> 5...Na5! is the book move.',
+  main: {
+    moves: [
+      ['e4', 'White takes the center.', 'e2e4'],
+      ['e5', 'Black mirrors.', 'e7e5'],
+      ['Nf3', 'Attack e5.', 'g1f3'],
+      ['Nc6', 'Defend e5.', 'b8c6'],
+      ['Bc4', 'Aim at f7.', 'f1c4 r:c4f7'],
+      ['Nf6', 'The Two Knights Defense.', 'g8f6'],
+      ['Ng5', 'Two attackers on f7.', 'f3g5 r:g5f7 r:c4f7'],
+      ['d5', 'Block the bishop – correct so far.', 'd7d5 o:d5c4'],
+      ['exd5', 'White captures.', 'e4d5'],
+      ['Nxd5?', 'The natural-looking mistake: the c4 bishop and g5 knight now target f7 with Black\'s king nearby.', 'f6d5 r:f7'],
+      ['Nxf7!', 'The Fried Liver sacrifice: knight for pawn to pull the king out.', 'g5f7 r:f7d8 r:f7h8'],
+      ['Kxf7', 'Black takes (else the queen and rook are forked).', 'e8f7'],
+      ['Qf3+', 'Check, and the queen hits the d5 knight (pinned to the king).', 'd1f3 r:f3f7 o:f3d5'],
+      ['Ke6', 'The king must defend d5 – it walks into the center.', 'f7e6'],
+      ['Nc3', 'Attack the pinned d5 knight again.', 'b1c3 o:c3d5'],
+      ['Nb4', 'Black adds a defender to d5 (the d5 knight itself is pinned by the c4 bishop).', 'c6b4 b4d5'],
+      ['O-O', 'Castle – the rook joins the attack.', 'e1g1'],
+      ['c6', 'Support d5 once more.', 'c7c6 d5'],
+      ['d4', 'Open the center against the exposed king. White has a huge attack.', 'd2d4 o:d4e5 r:e6']
+    ],
+    plan: [
+      'White: Re1 (the e-file hits the king), Bg5, a3 to kick the b4 knight.',
+      'Black\'s king can\'t find a safe home – keep bringing pieces with checks.',
+      'For Black: the cure is <b>5...Na5!</b> (see branch) – never 5...Nxd5.'
+    ]
+  },
+  branches: [
+    {
+      label: 'Avoid it: 5...Na5!', at: 9,
+      moves: [
+        ['Na5!', 'The book move: chase the c4 bishop away from f7.', 'c6a5 r:a5c4'],
+        ['Bb5+', 'White blocks with check.', 'c4b5'],
+        ['c6', 'Block and hit d5.', 'c7c6 o:c6d5'],
+        ['dxc6', 'White takes.', 'd5c6'],
+        ['bxc6', 'Black recaptures, kicking the bishop.', 'b7c6 o:c6b5'],
+        ['Be2', 'The bishop retreats.', 'b5e2'],
+        ['h6', 'Kick the g5 knight.', 'h7h6 o:h6g5'],
+        ['Nf3', 'The knight retreats.', 'g5f3'],
+        ['e4', 'Kick it again – Black has great activity for the pawn.', 'e5e4 o:e4f3'],
+        ['Ne5', 'The knight goes to e5.', 'f3e5'],
+        ['Bd6', 'Black develops with tempo.', 'f8d6 o:d6e5']
+      ],
+      plan: [
+        'Black: ...O-O, ...Qc7 and ...c5 for active play.',
+        'Black is a pawn down but much more active – a fair gambit.',
+        'Lesson: when f7 is under fire, chase the attacking bishop.'
+      ]
+    },
+    {
+      label: 'Even worse: 7...Kg8??', at: 13,
+      moves: [
+        ['Kg8??', 'The king runs back – but walks into a diagonal check.', 'f7g8'],
+        ['Bxd5+', 'The bishop takes the knight with check.', 'c4d5 r:d5g8'],
+        ['Be6', 'Block.', 'c8e6'],
+        ['Bxe6#', 'Checkmate! The queen on f3 covers f7.', 'd5e6 r:e6g8 r:f3f7']
+      ],
+      plan: [
+        'Black had to play 7...Ke6 (and suffer).',
+        'Lesson: in the Fried Liver, the f7–g8 diagonal is deadly.'
+      ]
+    }
+  ]
+},
+{
+  id: 'trap-fishing-pole', group: 'trap', side: 'b',
+  name: 'Fishing Pole Trap', eco: 'C65',
+  intro: '<b>How it works:</b> in the Ruy Lopez Berlin, Black puts a knight on g4 as "bait". If White grabs it with hxg4, the h-file opens and Black\'s queen and rook crash down on h2 for mate. <b>Victim\'s mistake:</b> 6.hxg4?. <b>How to avoid:</b> don\'t take – develop instead (6.d3 then Bg5).',
+  main: {
+    moves: [
+      ['e4', 'White takes the center.', 'e2e4'],
+      ['e5', 'Black mirrors.', 'e7e5'],
+      ['Nf3', 'Attack e5.', 'g1f3'],
+      ['Nc6', 'Defend e5.', 'b8c6'],
+      ['Bb5', 'The Ruy Lopez.', 'f1b5'],
+      ['Nf6', 'The Berlin.', 'g8f6'],
+      ['O-O', 'White castles.', 'e1g1'],
+      ['Ng4', 'The bait! The knight goes to g4 where h3 can attack it.', 'f6g4 o:g4'],
+      ['h3', 'White attacks the knight.', 'h2h3 o:h3g4'],
+      ['h5!', 'The fishing pole: Black leaves the knight hanging and supports it with the h-pawn.', 'h7h5 b:h8h1'],
+      ['hxg4?', 'White bites! Now the h-file opens.', 'h3g4'],
+      ['hxg4', 'Recapture – the pawn attacks the f3 knight and the h8 rook sees all the way to h2.', 'h5g4 r:h8h2 o:g4f3'],
+      ['Ne1', 'The knight has to move.', 'f3e1'],
+      ['Qh4', 'The queen joins the h-file. Threat: Qh2#.', 'd8h4 r:h4h2 r:h2'],
+      ['f3', 'White makes an escape square on f2...', 'f2f3 b:f2'],
+      ['g3', '...but ...g3 takes it away again! Qh2# can\'t be stopped.', 'g4g3 r:g3f2 r:g3h2'],
+      ['d4', 'Nothing helps.', 'd2d4'],
+      ['Qh2#', 'Checkmate along the h-file!', 'h4h2 r:h2g1']
+    ],
+    plan: [
+      'As Black: this trap only works if White grabs the knight – otherwise retreat it later.',
+      'As White: never open the h-file in front of your castled king when the enemy rook is on h8.',
+      'Lesson: when a piece is offered for free, ask "which lines does capturing open?"'
+    ]
+  },
+  branches: [
+    {
+      label: 'Avoid it: 6.d3 and Bg5', at: 10,
+      moves: [
+        ['d3', 'Don\'t take! Develop and open the c1 bishop.', 'd2d3 b:c1g5'],
+        ['Bc5', 'Black develops.', 'f8c5'],
+        ['Nc3', 'White develops.', 'b1c3'],
+        ['d6', 'Black supports e5.', 'd7d6'],
+        ['Bg5', 'The bishop hits the queen and controls h4 – now hxg4 will be safe because ...Qh4 is impossible.', 'c1g5 r:g5d8 o:h4']
+      ],
+      plan: [
+        'Once h4 is controlled, hxg4 becomes a real threat – Black\'s knight is in trouble.',
+        'Keep pieces near your king; don\'t open files toward it.'
+      ]
+    }
+  ]
+},
+{
+  id: 'trap-noahs-ark', group: 'trap', side: 'b',
+  name: "Noah's Ark Trap", eco: 'C70–C79',
+  intro: '<b>How it works:</b> in the Ruy Lopez, Black\'s pawns on a6–b5–c5–c4 trap White\'s bishop on b3 like animals in an ark. <b>Victim\'s mistake:</b> 8.Qxd4?, which lets ...c5 and ...c4 come with tempo. <b>How to avoid:</b> 8.Bd5 – keep the bishop active instead.',
+  main: {
+    moves: [
+      ['e4', 'White takes the center.', 'e2e4'],
+      ['e5', 'Black mirrors.', 'e7e5'],
+      ['Nf3', 'Attack e5.', 'g1f3'],
+      ['Nc6', 'Defend e5.', 'b8c6'],
+      ['Bb5', 'The Ruy Lopez.', 'f1b5'],
+      ['a6', 'Kick the bishop.', 'a7a6'],
+      ['Ba4', 'The bishop retreats.', 'b5a4'],
+      ['d6', 'Black supports e5 (Steinitz Deferred).', 'd7d6'],
+      ['d4', 'White opens the center.', 'd2d4'],
+      ['b5', 'Kick the bishop again.', 'b7b5 o:b5a4'],
+      ['Bb3', 'The bishop goes to b3 – step one into the ark.', 'a4b3'],
+      ['Nxd4', 'Black trades on d4.', 'c6d4'],
+      ['Nxd4', 'White recaptures.', 'f3d4'],
+      ['exd4', 'Black recaptures.', 'e5d4'],
+      ['Qxd4?', 'The mistake: the queen takes, but she\'ll be chased with tempo.', 'd1d4'],
+      ['c5', 'Kick the queen – the c-pawn heads for c4.', 'c7c5 o:c5d4'],
+      ['Qd5', 'The queen goes to d5, hitting a8 and f7.', 'd4d5 r:d5a8'],
+      ['Be6', 'Block with tempo.', 'c8e6 o:e6d5'],
+      ['Qc6+', 'Check.', 'd5c6'],
+      ['Bd7', 'Block again.', 'e6d7'],
+      ['Qd5', 'The queen goes back...', 'c6d5'],
+      ['c4', '...and ...c4 traps the b3 bishop! It has no squares left. Black wins a piece.', 'c5c4 r:c4b3 r:b3 b:a6 b:b5 b:c4']
+    ],
+    plan: [
+      'As Black: remember the pattern a6, b5, c5–c4 against a bishop on b3.',
+      'As White: when your bishop sits on b3, keep an escape route (c2) or play a4 to break b5.',
+      'Lesson: a piece on the edge with no squares can be trapped by pawns.'
+    ]
+  },
+  branches: [
+    {
+      label: 'Avoid it: 8.Bd5', at: 14,
+      moves: [
+        ['Bd5', 'The bishop leaves b3 before it can be trapped, and attacks a8.', 'b3d5 r:d5a8'],
+        ['Rb8', 'The rook steps aside.', 'a8b8'],
+        ['Bc6+', 'Check.', 'd5c6'],
+        ['Bd7', 'Block.', 'c8d7'],
+        ['Bxd7+', 'Trade bishops.', 'c6d7'],
+        ['Qxd7', 'Recapture.', 'd8d7'],
+        ['Qxd4', 'Now the queen takes d4 safely – no bishop left to trap.', 'd1d4']
+      ],
+      plan: [
+        'White has regained the pawn with a comfortable game.',
+        'Lesson: think about your pieces\' escape routes before grabbing material.'
+      ]
+    }
+  ]
+},
+{
+  id: 'trap-lasker', group: 'trap', side: 'b',
+  name: 'Lasker Trap (Albin Countergambit)', eco: 'D08',
+  intro: '<b>How it works:</b> in the Albin Countergambit, Black\'s d4 pawn is a bone in White\'s throat. After a careless e3, Black wins with a spectacular <b>underpromotion to a knight with check</b>. <b>Victim\'s mistakes:</b> 4.e3? and 6.Bxb4??. <b>How to avoid:</b> 4.Nf3!',
+  main: {
+    moves: [
+      ['d4', 'White takes the center.', 'd2d4'],
+      ['d5', 'Black mirrors.', 'd7d5'],
+      ['c4', 'The Queen\'s Gambit.', 'c2c4'],
+      ['e5', 'The Albin Countergambit: Black gives a pawn for activity.', 'e7e5 o:e5d4'],
+      ['dxe5', 'White takes.', 'd4e5'],
+      ['d4', 'The d4 pawn cramps White and controls e3 and c3.', 'd5d4 e3 c3'],
+      ['e3?', 'The mistake: White tries to remove the d4 pawn.', 'e2e3 o:e3d4'],
+      ['Bb4+', 'Check with tempo!', 'f8b4 r:b4e1'],
+      ['Bd2', 'Block.', 'c1d2'],
+      ['dxe3', 'Black attacks f2 and the d2 bishop.', 'd4e3 r:e3f2'],
+      ['Bxb4??', 'White grabs the bishop – but loses the game.', 'd2b4'],
+      ['exf2+', 'Check from the pawn!', 'e3f2 r:f2e1'],
+      ['Ke2', 'The only move.', 'e1e2'],
+      ['fxg1=N+!', 'Underpromotion to a KNIGHT with check! (A queen would be taken by the rook.)', 'f2g1 r:g1e2'],
+      ['Ke1', 'If 8.Rxg1 then ...Bg4+ wins the queen.', 'e2e1'],
+      ['Qh4+', 'The queen joins with check.', 'd8h4 r:h4e1'],
+      ['Kd2', 'The king runs.', 'e1d2'],
+      ['Nc6', 'Bring another piece – Black has a winning attack.', 'b8c6'],
+      ['Bc3', 'White defends.', 'b4c3'],
+      ['Bg4', 'The bishop hits the d1 queen. Black wins material.', 'c8g4 r:g4d1']
+    ],
+    plan: [
+      'As Black: the d4 pawn is your best friend – keep it until White blunders.',
+      'As White: never play an early e3 against the Albin; develop with Nf3, g3, Bg2.',
+      'Lesson: sometimes promoting to a knight is better than a queen!'
+    ]
+  },
+  branches: [
+    {
+      label: 'Avoid it: 4.Nf3!', at: 6,
+      moves: [
+        ['Nf3', 'Develop and attack d4 calmly.', 'g1f3 o:f3d4'],
+        ['Nc6', 'Defend d4.', 'b8c6 c6d4'],
+        ['g3', 'Prepare the fianchetto.', 'g2g3'],
+        ['Be6', 'Black develops and hits c4.', 'c8e6 o:e6c4'],
+        ['Nbd2', 'Support c4 and e4.', 'b1d2'],
+        ['Qd7', 'Prepare long castling.', 'd8d7'],
+        ['Bg2', 'The bishop eyes the long diagonal.', 'f1g2'],
+        ['O-O-O', 'Black castles long for a sharp game.', 'e8c8'],
+        ['O-O', 'White castles – White keeps the extra pawn and a safe king.', 'e1g1']
+      ],
+      plan: [
+        'White: Nb3 and Qd3 attack d4; b4–b5 attacks Black\'s king.',
+        'Black: ...Bh3 and ...h5–h4 for a kingside attack.'
+      ]
+    }
+  ]
+},
+{
+  id: 'trap-englund', group: 'trap', side: 'b',
+  name: 'Englund Gambit Trap', eco: 'A40',
+  intro: '<b>How it works:</b> Black gives the e-pawn, puts the queen on e7, and if White plays naturally (Bf4, Bc3), the queen raids b2 and mates on c1. <b>Victim\'s mistakes:</b> 4.Bf4? and 6.Bc3??. <b>How to avoid:</b> 4.Qd5! or 6.Nc3.',
+  main: {
+    moves: [
+      ['d4', 'White takes the center.', 'd2d4'],
+      ['e5?!', 'The Englund Gambit – a dubious but tricky pawn sacrifice.', 'e7e5 o:e5d4'],
+      ['dxe5', 'White takes the pawn.', 'd4e5'],
+      ['Nc6', 'Attack e5.', 'b8c6 o:c6e5'],
+      ['Nf3', 'Defend e5.', 'g1f3'],
+      ['Qe7', 'Attack e5 a third time – and prepare ...Qb4+.', 'd8e7 o:e7e5 o:e7b4'],
+      ['Bf4?', 'Defending e5 looks natural, but it leaves b2 unprotected.', 'c1f4 r:b2'],
+      ['Qb4+', 'A queen fork: check and attack on b2.', 'e7b4 r:b4e1 r:b4b2'],
+      ['Bd2', 'Block.', 'f4d2'],
+      ['Qxb2', 'Grab the pawn and hit the a1 rook.', 'b4b2 r:b2a1'],
+      ['Bc3??', 'The losing move: the bishop attacks the queen.', 'd2c3 o:c3b2'],
+      ['Bb4!', 'Pin! The c3 bishop can\'t move, and the queen threatens Qc1#.', 'f8b4 r:b4c3 r:b2c1'],
+      ['Qd2', 'White defends c3 and c1?', 'd1d2'],
+      ['Bxc3', 'Black takes...', 'b4c3'],
+      ['Qxc3', '...the queen recaptures...', 'd2c3'],
+      ['Qc1#', '...and the queen mates on c1! The c2 pawn blocks the queen from defending.', 'b2c1 r:c1e1 r:c2']
+    ],
+    plan: [
+      'As Black: this trap only works against careless play – the Englund is objectively bad.',
+      'As White: after 3...Qe7 play <b>4.Qd5!</b> (branch) or 4.Nc3, and keep b2 covered.',
+      'Lesson: when the enemy queen comes out, check every square it can reach with check.'
+    ]
+  },
+  branches: [
+    {
+      label: 'Avoid it: 4.Qd5!', at: 6,
+      moves: [
+        ['Qd5', 'The queen defends e5 and attacks f7 – no b2 problems.', 'd1d5 d5e5 o:d5f7'],
+        ['f6', 'Black attacks e5 again.', 'f7f6 o:f6e5'],
+        ['exf6', 'White takes.', 'e5f6'],
+        ['Nxf6', 'Black recaptures with tempo on the queen.', 'g8f6 o:f6d5'],
+        ['Qb3', 'The queen retreats, still eyeing b7. White is a clean pawn up.', 'd5b3 r:b3b7']
+      ],
+      plan: [
+        'Develop quickly: Nc3, Bg5, e3, O-O-O.',
+        'Trade pieces – a pawn up, simplifying helps you.'
+      ]
+    },
+    {
+      label: 'Survive it: 6.Nc3', at: 10,
+      moves: [
+        ['Nc3', 'Instead of 6.Bc3??, develop the knight and protect a1 indirectly.', 'b1c3'],
+        ['Bb4', 'Black pins the knight.', 'f8b4 r:b4c3'],
+        ['Rb1', 'Attack the queen.', 'a1b1 o:b1b2'],
+        ['Qa3', 'The queen retreats.', 'b2a3'],
+        ['Rb3', 'Chase it again.', 'b1b3 o:b3a3'],
+        ['Qa5', 'The queen escapes. White is fine and better developed.', 'a3a5']
+      ],
+      plan: [
+        'White: e3, Bd3, O-O – solid development.',
+        'Lesson: when your bishop is pinned or loose, add defenders instead of attacking.'
+      ]
+    }
+  ]
+},
+{
+  id: 'trap-elephant', group: 'trap', side: 'b',
+  name: 'Elephant Trap', eco: 'D51',
+  intro: '<b>How it works:</b> in the Queen\'s Gambit Declined, White thinks the f6 knight is pinned and grabs the d5 pawn. But Black\'s knight moves anyway – giving the queen – and Black wins it back with ...Bb4+, ending a piece up. <b>Victim\'s mistake:</b> 6.Nxd5??. <b>How to avoid:</b> just develop with 6.e3.',
+  main: {
+    moves: [
+      ['d4', 'White takes the center.', 'd2d4'],
+      ['d5', 'Black mirrors.', 'd7d5'],
+      ['c4', 'The Queen\'s Gambit.', 'c2c4'],
+      ['e6', 'Declined.', 'e7e6'],
+      ['Nc3', 'Pressure on d5.', 'b1c3'],
+      ['Nf6', 'Defend d5.', 'g8f6'],
+      ['Bg5', 'Pin the f6 knight.', 'c1g5 r:g5d8'],
+      ['Nbd7', 'The bait: the queen is now defended only by the king, and d5 looks weak.', 'b8d7'],
+      ['cxd5', 'White trades.', 'c4d5'],
+      ['exd5', 'Recapture.', 'e6d5'],
+      ['Nxd5??', 'White grabs the pawn, thinking the f6 knight is pinned.', 'c3d5 o:d5'],
+      ['Nxd5!', 'The knight moves anyway and gives up the queen!', 'f6d5 r:g5d8'],
+      ['Bxd8', 'White takes the queen...', 'g5d8'],
+      ['Bb4+', '...but the bishop checks – and White must give the queen back.', 'f8b4 r:b4e1'],
+      ['Qd2', 'The only block.', 'd1d2'],
+      ['Bxd2+', 'Black takes the queen.', 'b4d2'],
+      ['Kxd2', 'White recaptures.', 'e1d2'],
+      ['Kxd8', 'Black takes the bishop. Final count: Black is a knight up!', 'e8d8']
+    ],
+    plan: [
+      'As Black: ...Nbd7 is a normal move that also sets this trap.',
+      'As White: before grabbing a "pinned" piece\'s pawn, check whether the pin is only to the queen.',
+      'Lesson: check, capture, threat – look at every check your opponent gets after your move.'
+    ]
+  },
+  branches: [
+    {
+      label: 'Avoid it: 6.e3', at: 10,
+      moves: [
+        ['e3', 'Just develop – the d5 pawn isn\'t going anywhere.', 'e2e3'],
+        ['c6', 'Black supports d5.', 'c7c6'],
+        ['Bd3', 'Develop.', 'f1d3'],
+        ['Be7', 'Black develops.', 'f8e7'],
+        ['Nf3', 'Develop.', 'g1f3'],
+        ['O-O', 'Black castles.', 'e8g8'],
+        ['Qc2', 'A normal Exchange QGD with a slight edge for White.', 'd1c2']
+      ],
+      plan: [
+        'White: O-O, Rab1 and b4–b5 (the minority attack).',
+        'Lesson: steady development beats pawn grabbing.'
+      ]
+    }
+  ]
+},
+{
+  id: 'trap-scholars-defense', group: 'trap', side: 'b',
+  name: "Stopping Scholar's Mate", eco: 'C20',
+  intro: '<b>How it works:</b> White plays Bc4 and Qh5 (or Qf3) to mate on f7 in four moves. Beginners lose to it all the time! <b>Victim\'s mistakes:</b> 3...Nf6?? or 4...Nd4?? – both allow Qxf7#. <b>How to stop it:</b> ...g6 kicks the queen, ...Nf6 blocks the f-file, and then you develop with tempo.',
+  main: {
+    moves: [
+      ['e4', 'White takes the center.', 'e2e4'],
+      ['e5', 'Black mirrors.', 'e7e5'],
+      ['Bc4', 'The bishop eyes f7.', 'f1c4 r:c4f7'],
+      ['Nc6', 'Black develops.', 'b8c6'],
+      ['Qh5', 'The queen also eyes f7 – threat: Qxf7#!', 'd1h5 r:h5f7 r:c4f7 r:f7'],
+      ['g6!', 'Block the diagonal and kick the queen. (The e5 pawn is defended by the c6 knight.)', 'g7g6 o:g6h5 b:c6e5'],
+      ['Qf3', 'The queen tries again: Qxf7# is threatened once more.', 'h5f3 r:f3f7 r:c4f7 r:f7'],
+      ['Nf6!', 'Block the f-file with a developing move.', 'g8f6 b:f6'],
+      ['Ne2', 'White develops.', 'g1e2'],
+      ['Bg7', 'Black develops and prepares to castle.', 'f8g7'],
+      ['Nbc3', 'White develops.', 'b1c3'],
+      ['d6', 'Open the c8 bishop.', 'd7d6'],
+      ['d3', 'White supports e4.', 'd2d3'],
+      ['Na5', 'Chase the dangerous c4 bishop.', 'c6a5 o:a5c4'],
+      ['Bb3', 'The bishop retreats.', 'c4b3'],
+      ['Nxb3', 'Trade it off – the f7 attacker is gone.', 'a5b3'],
+      ['axb3', 'White recaptures.', 'a2b3'],
+      ['O-O', 'Black castles with the bishop pair and a great position. White\'s early queen moves wasted time.', 'e8g8']
+    ],
+    plan: [
+      'Kick the queen again with ...Bg4 or ...Nd4 when it\'s safe.',
+      'Develop the c8 bishop and play ...c6, ...d5 for the center.',
+      'Lesson: every time the queen moves twice in the opening, you get free development.'
+    ]
+  },
+  branches: [
+    {
+      label: 'Wrong defense: 3...Nf6??', at: 5,
+      moves: [
+        ['Nf6??', 'Attacks the queen – but ignores f7!', 'g8f6 o:f6h5 r:f7'],
+        ['Qxf7#', 'Scholar\'s Mate! The bishop protects the queen.', 'h5f7 r:c4f7 r:e8']
+      ],
+      plan: [
+        'Always check what your opponent threatens before attacking.',
+        'Correct: 3...g6 or 3...Qe7.'
+      ]
+    },
+    {
+      label: 'Wrong defense: 4...Nd4??', at: 7,
+      moves: [
+        ['Nd4??', 'Attacks the queen – but f7 is still undefended.', 'c6d4 o:d4f3 r:f7'],
+        ['Qxf7#', 'Checkmate again.', 'f3f7 r:c4f7 r:e8']
+      ],
+      plan: [
+        'Correct: 4...Nf6 (blocks the f-file) or 4...Qf6.',
+        'Lesson: a counterattack only works if you aren\'t mated first!'
+      ]
+    }
+  ]
+}
 ];
 </script>
 
