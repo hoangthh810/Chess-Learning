@@ -72,6 +72,24 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .errors{display:none;background:#5c1f1b;border:1px solid var(--red);color:#ffd5d1;padding:10px 12px;border-radius:8px;font-size:13px;white-space:pre-wrap;max-height:160px;overflow:auto}
 .errors.show{display:block}
 
+/* ---------- Bàn cờ ---------- */
+.sq{position:absolute;width:12.5%;height:12.5%}
+.sq.l{background:var(--light)} .sq.d{background:var(--dark)}
+.sq .hl{position:absolute;inset:0}
+.hl.last{background:rgba(255,255,51,.42)}
+.hl.check{background:radial-gradient(circle,rgba(255,40,30,.95) 0%,rgba(230,20,10,.75) 35%,rgba(200,0,0,0) 75%)}
+.hl.m-g{background:rgba(120,200,90,.45);box-shadow:inset 0 0 0 4px rgba(60,140,40,.85)}
+.hl.m-o{background:rgba(255,170,0,.42);box-shadow:inset 0 0 0 4px rgba(230,130,0,.9)}
+.hl.m-r{background:rgba(235,60,50,.45);box-shadow:inset 0 0 0 4px rgba(200,30,20,.9)}
+.hl.m-b{background:rgba(70,150,230,.45);box-shadow:inset 0 0 0 4px rgba(30,100,200,.9)}
+.coord{position:absolute;font-size:clamp(9px,1.6vw,13px);font-weight:700;pointer-events:none}
+.coord.rk{top:3%;left:5%} .coord.fl{bottom:2%;right:6%}
+.sq.l .coord{color:var(--dark)} .sq.d .coord{color:var(--light)}
+.pc{position:absolute;left:0;top:0;width:12.5%;height:12.5%;will-change:transform;z-index:2}
+.pc.anim{transition:transform .2s ease-out;z-index:3}
+.pc svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 1px rgba(0,0,0,.25))}
+.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+
 /* ---------- Màn hình hẹp ---------- */
 @media (max-width:1100px){
   .app{grid-template-columns:240px minmax(0,1fr);height:auto;min-height:100vh}
@@ -335,6 +353,102 @@ function selfTest(openings) {
 </script>
 
 <script id="app">
+/* ===== Quân cờ SVG tự vẽ (viewBox 45x45) ===== */
+const PIECE_PATHS = {
+  p: '<circle cx="22.5" cy="12.5" r="5.6"/><path d="M16.5 19.5h12l-1.6 3h-8.8z"/><path d="M18.3 22.5C18 29 14.5 32 13.5 35h18C30.5 32 27 29 26.7 22.5z"/><rect x="11" y="35" width="23" height="4.2" rx="1.6"/>',
+  r: '<path d="M12 8h4.5v3h3.6V8h4.8v3h3.6V8H33v6.2l-2.6 2.6H14.6L12 14.2z"/><path d="M15 16.8h15l1 14.2H14z"/><path d="M12.5 35l1.5-4h17l1.5 4z"/><rect x="10" y="35" width="25" height="4.2" rx="1.6"/><path class="dt" d="M14.6 16.8h15.8M14 31h17" fill="none"/>',
+  n: '<path d="M14.5 35C14 28 18 25.5 20.3 21.8 17 23 14.2 24 12.3 22.6 10.5 21.2 11 18.5 13 17l6-5c.6-2 1.2-3.6 2.6-4.6l1 2.8c1.6-1 3.6-1.4 4.8-1 5.6 2 7.5 10 7 25.8z"/><rect x="11.5" y="35" width="23" height="4.2" rx="1.6"/><circle class="eye" cx="19.6" cy="14" r="1.2"/><path class="dt" d="M24.5 11.5c3 3 4.6 8 4.4 16" fill="none"/>',
+  b: '<circle cx="22.5" cy="7.2" r="2.6"/><path d="M22.5 9.5C17 13.5 15.4 18.5 17.5 26.5h10C29.6 18.5 28 13.5 22.5 9.5z"/><path d="M17 26.5h11l-1.2 2.8h-8.6z"/><path d="M15 35c1-3 3-4 4-5.7h7c1 1.7 3 2.7 4 5.7z"/><rect x="11" y="35" width="23" height="4.2" rx="1.6"/><path class="dt" d="M25 14.5l-4.6 5.5" fill="none"/>',
+  q: '<path d="M11 15l4 16h15l4-16-5 9-.6-12.6L25 23l-2.5-13.6L20 23l-3.4-11.6L16 24z"/><circle cx="11" cy="13.5" r="2.2"/><circle cx="16.5" cy="10" r="2.2"/><circle cx="22.5" cy="8.2" r="2.2"/><circle cx="28.5" cy="10" r="2.2"/><circle cx="34" cy="13.5" r="2.2"/><path d="M12.5 35l1.6-4h16.8l1.6 4z"/><rect x="10" y="35" width="25" height="4.2" rx="1.6"/><path class="dt" d="M15 31h15" fill="none"/>',
+  k: '<path d="M22.5 4.5v7.5M19 8h7" fill="none" stroke-width="2.2"/><path d="M14 31C10 26 9 19.5 14 17.2c3.2-1.4 6.2.6 8.5 4.8 2.3-4.2 5.3-6.2 8.5-4.8 5 2.3 4 8.8 0 13.8z"/><path d="M22.5 22c-2.5-4.8-2-8 0-9.6 2 1.6 2.5 4.8 0 9.6z"/><path d="M12.5 35l1.5-4h17l1.5 4z"/><rect x="10" y="35" width="25" height="4.2" rx="1.6"/><path class="dt" d="M14 31h17" fill="none"/>'
+};
+function pieceSvg(p) {
+  const white = p === p.toUpperCase();
+  const fill = white ? '#fbf8f1' : '#3b3835', stroke = white ? '#2a2725' : '#141312', detail = white ? '#2a2725' : '#d9d4c9';
+  return `<svg viewBox="0 0 45 45"><g fill="${fill}" stroke="${stroke}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">` +
+    PIECE_PATHS[p.toLowerCase()].replace(/class="dt"/g, `stroke="${detail}" stroke-width="1.2"`).replace(/class="eye"/g, `fill="${stroke === '#141312' ? detail : stroke}" stroke="none"`) +
+    '</g></svg>';
+}
+
+/* ===== Vẽ bàn cờ ===== */
+const boardEl = document.getElementById('board');
+const ARROW_COLORS = { g: '#15a34a', o: '#ff9d00', r: '#e0362c', b: '#2f86e0' };
+let flipped = false;
+
+const colRow = sq => { const f = sq & 7, r = sq >> 3; return flipped ? [7 - f, r] : [f, 7 - r]; };
+const pcTransform = sq => { const [c, r] = colRow(sq); return `translate(${c * 100}%,${r * 100}%)`; };
+
+// Phân tích chuỗi minh họa: "e2e4" mũi tên, "d5" ô màu, tiền tố "r:" / "o:" / "b:" / "g:" để đổi màu
+function parseMarks(str) {
+  const arrows = [], squares = [];
+  for (const tok of (str || '').split(/\s+/).filter(Boolean)) {
+    const m = tok.match(/^(?:([gorb]):)?([a-h][1-8])([a-h][1-8])?$/);
+    if (!m) continue;
+    const color = m[1] || 'g';
+    if (m[3]) arrows.push({ from: sqIdx(m[2]), to: sqIdx(m[3]), color });
+    else squares.push({ sq: sqIdx(m[2]), color });
+  }
+  return { arrows, squares };
+}
+
+function arrowSvg({ from, to, color }) {
+  const [c0, r0] = colRow(from), [c1, r1] = colRow(to);
+  const p0 = [c0 * 100 + 50, r0 * 100 + 50], p1 = [c1 * 100 + 50, r1 * 100 + 50];
+  const dc = Math.abs(c1 - c0), dr = Math.abs(r1 - r0);
+  const pts = [p0];
+  if ((dc === 1 && dr === 2) || (dc === 2 && dr === 1)) pts.push(dr > dc ? [p0[0], p1[1]] : [p1[0], p0[1]]); // mũi tên chữ L cho Mã
+  pts.push(p1);
+  const a = pts[pts.length - 2], len = Math.hypot(p1[0] - a[0], p1[1] - a[1]);
+  const ux = (p1[0] - a[0]) / len, uy = (p1[1] - a[1]) / len;
+  const HL = 38, HW = 24, tip = [p1[0] - ux * 8, p1[1] - uy * 8], base = [tip[0] - ux * HL, tip[1] - uy * HL];
+  pts[pts.length - 1] = base;
+  const start = [p0[0] + (pts[1][0] - p0[0]) / Math.hypot(pts[1][0] - p0[0], pts[1][1] - p0[1]) * 18,
+                 p0[1] + (pts[1][1] - p0[1]) / Math.hypot(pts[1][0] - p0[0], pts[1][1] - p0[1]) * 18];
+  pts[0] = start;
+  const col = ARROW_COLORS[color];
+  return `<g opacity=".78"><path d="M${pts.map(p => p.join(' ')).join(' L')}" stroke="${col}" stroke-width="17" fill="none" stroke-linejoin="round"/>` +
+    `<polygon fill="${col}" points="${tip.join(',')} ${base[0] - uy * HW},${base[1] + ux * HW} ${base[0] + uy * HW},${base[1] - ux * HW}"/></g>`;
+}
+
+/* render(pos, lastMove, marksStr, anim): anim = {from,to,castle?} để trượt quân (đi tới) hoặc {back:true,...} (lùi) */
+function renderBoard(pos, lastMove, marksStr, anim) {
+  const { arrows, squares } = parseMarks(marksStr);
+  const checkSq = inCheck(pos) ? kingSq(pos, pos.turn) : -1;
+  let html = '';
+  for (let sq = 0; sq < 64; sq++) {
+    const [c, r] = colRow(sq), f = sq & 7, rk = sq >> 3;
+    let inner = '';
+    if (lastMove && (sq === lastMove.from || sq === lastMove.to)) inner += '<div class="hl last"></div>';
+    for (const s of squares) if (s.sq === sq) inner += `<div class="hl m-${s.color}"></div>`;
+    if (sq === checkSq) inner += '<div class="hl check"></div>';
+    if (c === 0) inner += `<span class="coord rk">${rk + 1}</span>`;
+    if (r === 7) inner += `<span class="coord fl">${FILES[f]}</span>`;
+    html += `<div class="sq ${(f + rk) % 2 ? 'l' : 'd'}" style="left:${c * 12.5}%;top:${r * 12.5}%">${inner}</div>`;
+  }
+  for (let sq = 0; sq < 64; sq++)
+    if (pos.b[sq]) html += `<div class="pc" data-sq="${sq}" style="transform:${pcTransform(sq)}">${pieceSvg(pos.b[sq])}</div>`;
+  html += `<svg class="arrows" viewBox="0 0 800 800">${arrows.map(arrowSvg).join('')}</svg>`;
+  boardEl.innerHTML = html;
+
+  if (!anim) return;
+  // Trượt quân: đặt quân ở ô xuất phát rồi chuyển tới ô đích trong 200ms
+  const slides = [[anim.from, anim.to]];
+  if (anim.castle) {
+    const base = anim.from & 56;
+    slides.push(anim.castle === 'k' ? [base + 7, base + 5] : [base, base + 3]);
+  }
+  for (let [a, b] of slides) {
+    if (anim.back) [a, b] = [b, a];
+    const el = boardEl.querySelector(`.pc[data-sq="${b}"]`);
+    if (!el) continue;
+    el.style.transform = pcTransform(a);
+    el.getBoundingClientRect(); // ép trình duyệt vẽ vị trí đầu trước khi chuyển động
+    el.classList.add('anim');
+    el.style.transform = pcTransform(b);
+  }
+}
+
+renderBoard(startPos(), null, '', null);
 </script>
 </body>
 </html>
