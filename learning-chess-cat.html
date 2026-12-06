@@ -131,6 +131,204 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 </div>
 
 <script id="engine">
+/* ===== Luật cờ: bàn cờ là mảng 64 ô, a1=0 ... h8=63. Quân trắng chữ hoa, đen chữ thường. ===== */
+const FILES = 'abcdefgh';
+const sqName = i => FILES[i & 7] + ((i >> 3) + 1);
+const sqIdx = s => FILES.indexOf(s[0]) + 8 * (s[1] - 1);
+const colorOf = p => p ? (p === p.toUpperCase() ? 'w' : 'b') : null;
+const KN = [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
+const KG = [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+const DIAG = [[1,1],[1,-1],[-1,1],[-1,-1]], ORTH = [[1,0],[-1,0],[0,1],[0,-1]];
+
+function startPos() {
+  const b = Array(64).fill(null), r = 'RNBQKBNR';
+  for (let f = 0; f < 8; f++) { b[f] = r[f]; b[8 + f] = 'P'; b[48 + f] = 'p'; b[56 + f] = r[f].toLowerCase(); }
+  return { b, turn: 'w', castle: 'KQkq', ep: -1 };
+}
+
+// Ô sq có bị phe `by` tấn công không
+function attacked(b, sq, by) {
+  const f = sq & 7, r = sq >> 3;
+  const at = (df, dr) => { const ff = f + df, rr = r + dr; return ff >= 0 && ff < 8 && rr >= 0 && rr < 8 ? b[rr * 8 + ff] : undefined; };
+  const own = (p, t) => p && colorOf(p) === by && t.includes(p.toLowerCase());
+  const pd = by === 'w' ? -1 : 1;
+  if (own(at(-1, pd), 'p') || own(at(1, pd), 'p')) return true;
+  for (const [df, dr] of KN) if (own(at(df, dr), 'n')) return true;
+  for (const [df, dr] of KG) if (own(at(df, dr), 'k')) return true;
+  for (const [dirs, set] of [[DIAG, 'bq'], [ORTH, 'rq']])
+    for (const [df, dr] of dirs)
+      for (let k = 1; ; k++) {
+        const p = at(df * k, dr * k);
+        if (p === undefined) break;
+        if (p) { if (own(p, set)) return true; break; }
+      }
+  return false;
+}
+
+function pseudoMoves(pos) {
+  const { b, turn } = pos, ms = [];
+  const tgt = (ff, rr) => ff >= 0 && ff < 8 && rr >= 0 && rr < 8 ? rr * 8 + ff : -1;
+  for (let s = 0; s < 64; s++) {
+    const p = b[s];
+    if (!p || colorOf(p) !== turn) continue;
+    const f = s & 7, r = s >> 3, t = p.toLowerCase();
+    const add = (to, extra) => ms.push(Object.assign({ from: s, to, piece: p, captured: b[to] }, extra));
+    if (t === 'p') {
+      const d = turn === 'w' ? 1 : -1, start = turn === 'w' ? 1 : 6, last = turn === 'w' ? 7 : 0;
+      const push = (to, extra) => {
+        if ((to >> 3) === last) for (const q of 'qrbn') add(to, Object.assign({ promo: turn === 'w' ? q.toUpperCase() : q }, extra));
+        else add(to, extra);
+      };
+      const one = tgt(f, r + d);
+      if (one >= 0 && !b[one]) {
+        push(one);
+        const two = tgt(f, r + 2 * d);
+        if (r === start && !b[two]) add(two, { dbl: true });
+      }
+      for (const df of [-1, 1]) {
+        const to = tgt(f + df, r + d);
+        if (to < 0) continue;
+        if (b[to] && colorOf(b[to]) !== turn) push(to);
+        else if (to === pos.ep) add(to, { ep: true, captured: turn === 'w' ? 'p' : 'P' });
+      }
+    } else if (t === 'n' || t === 'k') {
+      for (const [df, dr] of (t === 'n' ? KN : KG)) {
+        const to = tgt(f + df, r + dr);
+        if (to >= 0 && colorOf(b[to]) !== turn) add(to);
+      }
+    } else {
+      const dirs = t === 'b' ? DIAG : t === 'r' ? ORTH : DIAG.concat(ORTH);
+      for (const [df, dr] of dirs)
+        for (let k = 1; ; k++) {
+          const to = tgt(f + df * k, r + dr * k);
+          if (to < 0) break;
+          if (!b[to]) { add(to); continue; }
+          if (colorOf(b[to]) !== turn) add(to);
+          break;
+        }
+    }
+  }
+  // Nhập thành: vua, xe đúng chỗ, đường trống, vua không bị chiếu và không đi qua ô bị kiểm soát
+  const opp = turn === 'w' ? 'b' : 'w', base = turn === 'w' ? 0 : 56;
+  const K = turn === 'w' ? 'K' : 'k', R = turn === 'w' ? 'R' : 'r', Q = turn === 'w' ? 'Q' : 'q';
+  if (b[base + 4] === K && !attacked(b, base + 4, opp)) {
+    if (pos.castle.includes(K) && b[base + 7] === R && !b[base + 5] && !b[base + 6] &&
+        !attacked(b, base + 5, opp) && !attacked(b, base + 6, opp))
+      ms.push({ from: base + 4, to: base + 6, piece: K, captured: null, castle: 'k' });
+    if (pos.castle.includes(Q) && b[base] === R && !b[base + 1] && !b[base + 2] && !b[base + 3] &&
+        !attacked(b, base + 3, opp) && !attacked(b, base + 2, opp))
+      ms.push({ from: base + 4, to: base + 2, piece: K, captured: null, castle: 'q' });
+  }
+  return ms;
+}
+
+function makeMove(pos, m) {
+  const b = pos.b.slice();
+  b[m.to] = m.promo || m.piece;
+  b[m.from] = null;
+  if (m.ep) b[m.to + (pos.turn === 'w' ? -8 : 8)] = null;
+  if (m.castle) {
+    const base = m.from & 56;
+    if (m.castle === 'k') { b[base + 5] = b[base + 7]; b[base + 7] = null; }
+    else { b[base + 3] = b[base]; b[base] = null; }
+  }
+  let c = pos.castle;
+  if (m.piece === 'K') c = c.replace('K', '').replace('Q', '');
+  if (m.piece === 'k') c = c.replace('k', '').replace('q', '');
+  for (const [sq, ch] of [[0, 'Q'], [7, 'K'], [56, 'q'], [63, 'k']])
+    if (m.from === sq || m.to === sq) c = c.replace(ch, '');
+  return { b, turn: pos.turn === 'w' ? 'b' : 'w', castle: c, ep: m.dbl ? (m.from + m.to) / 2 : -1 };
+}
+
+const kingSq = (pos, color) => pos.b.indexOf(color === 'w' ? 'K' : 'k');
+const inCheck = pos => attacked(pos.b, kingSq(pos, pos.turn), pos.turn === 'w' ? 'b' : 'w');
+
+function legalMoves(pos) {
+  return pseudoMoves(pos).filter(m => {
+    const np = makeMove(pos, m);
+    return !attacked(np.b, kingSq(np, pos.turn), np.turn);
+  });
+}
+
+function toSan(pos, m, legal) {
+  let s;
+  if (m.castle) s = m.castle === 'k' ? 'O-O' : 'O-O-O';
+  else {
+    const t = m.piece.toUpperCase();
+    if (t === 'P') s = (m.captured ? FILES[m.from & 7] + 'x' : '') + sqName(m.to) + (m.promo ? '=' + m.promo.toUpperCase() : '');
+    else {
+      const others = legal.filter(o => o !== m && o.piece === m.piece && o.to === m.to);
+      let d = '';
+      if (others.length) {
+        const sameFile = others.some(o => (o.from & 7) === (m.from & 7));
+        const sameRank = others.some(o => (o.from >> 3) === (m.from >> 3));
+        d = !sameFile ? FILES[m.from & 7] : !sameRank ? String((m.from >> 3) + 1) : sqName(m.from);
+      }
+      s = t + d + (m.captured ? 'x' : '') + sqName(m.to);
+    }
+  }
+  const np = makeMove(pos, m);
+  if (inCheck(np)) s += legalMoves(np).length ? '+' : '#';
+  return s;
+}
+
+const cleanSan = s => s.replace(/[+#!?]/g, '').replace(/0/g, 'O');
+
+// Đi một nước SAN; trả về {move, pos, san} hoặc null nếu không hợp lệ
+function playSan(pos, san) {
+  const legal = legalMoves(pos), want = cleanSan(san);
+  for (const m of legal) {
+    const s = toSan(pos, m, legal);
+    if (cleanSan(s) === want) return { move: m, pos: makeMove(pos, m), san: s };
+  }
+  return null;
+}
+
+/* Dựng danh sách nước của một biến: branchIdx = -1 là nhánh chính.
+   Mỗi phần tử: {san, note (? / ?? / ! từ dữ liệu), move, pos (sau nước), text, marks, branch} */
+function buildLine(op, branchIdx) {
+  const br = branchIdx >= 0 ? op.branches[branchIdx] : null;
+  const src = br ? op.main.moves.slice(0, br.at).map(x => [x, false]).concat(br.moves.map(x => [x, true]))
+                 : op.main.moves.map(x => [x, false]);
+  let pos = startPos();
+  const plies = [];
+  for (const [[san, text, marks], isBranch] of src) {
+    const r = playSan(pos, san);
+    if (!r) return { plies, error: `nước thứ ${plies.length + 1} "${san}" không hợp lệ` };
+    pos = r.pos;
+    plies.push({ san: r.san, note: (san.match(/[!?]+$/) || [''])[0], move: r.move, pos, text, marks: marks || '', branch: isBranch });
+  }
+  return { plies };
+}
+
+const MARK_RE = /^([gorb]:)?([a-h][1-8]){1,2}$/;
+
+function selfTest(openings) {
+  const errors = [];
+  let lines = 0, moves = 0;
+  const ids = new Set();
+  for (const op of openings) {
+    if (ids.has(op.id)) errors.push(`[${op.name}] id trùng: ${op.id}`);
+    ids.add(op.id);
+    const variants = [-1].concat((op.branches || []).map((_, i) => i));
+    for (const bi of variants) {
+      const label = bi < 0 ? 'nhánh chính' : `nhánh "${op.branches[bi].label}"`;
+      const line = bi < 0 ? op.main : op.branches[bi];
+      if (bi >= 0 && !(line.at >= 0 && line.at <= op.main.moves.length)) { errors.push(`[${op.name}] ${label}: at=${line.at} sai`); continue; }
+      const r = buildLine(op, bi);
+      lines++;
+      moves += r.plies.length;
+      if (r.error) errors.push(`[${op.name}] ${label}: ${r.error}`);
+      for (const mv of line.moves) {
+        if (!mv[1]) errors.push(`[${op.name}] ${label}: nước "${mv[0]}" thiếu giải thích`);
+        for (const tok of (mv[2] || '').split(/\s+/).filter(Boolean))
+          if (!MARK_RE.test(tok)) errors.push(`[${op.name}] ${label}: ký hiệu minh họa sai "${tok}" ở nước ${mv[0]}`);
+      }
+      if (!line.plan || !line.plan.length) errors.push(`[${op.name}] ${label}: thiếu "kế hoạch sau khai cuộc"`);
+    }
+  }
+  return { errors, lines, moves };
+}
 </script>
 
 <script id="data">
