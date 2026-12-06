@@ -1,0 +1,63 @@
+# Learning Chess Cat 🐱♟
+
+A single-file, fully offline chess-opening explorer for 800–1200 rated players.
+Click through each move, watch the arrows and colored squares on the board, and let
+**Coach Cat** explain the idea behind every move.
+
+**Open `learning-chess-cat.html` in Chrome or Edge – that's it.** No internet, no libraries, no build step.
+
+## What's inside
+
+- **22 lessons, 66 lines, 1,363 explained moves**
+  - Play as White: Italian (Giuoco Piano, Two Knights), Ruy Lopez, Scotch, Vienna, London System, Queen's Gambit
+  - Black vs 1.e4: Sicilian Accelerated Dragon, Caro-Kann, French, Scandinavian
+  - Black vs 1.d4: Queen's Gambit Declined, Slav, King's Indian
+  - Opening traps: Legal's Mate, Fried Liver, Fishing Pole, Noah's Ark, Lasker Trap, Englund Gambit Trap, Elephant Trap, Stopping Scholar's Mate
+- Branches for common replies and common mistakes, plus a "Plan after the opening" at the end of every line
+- Hand-written chess rules (castling, en passant, promotion, legal-move checks), hand-drawn SVG pieces, Web Audio sounds
+- Keyboard: `→` / `←` step, `Home` / `End` jump, `F` flips the board
+- "Mark as learned" ✓ saved in `localStorage`
+
+On load the page **replays every move of every line** with its own rules engine. Any illegal move,
+bad arrow code or missing explanation is printed to the console and shown in a red box on the page.
+
+## Adding a new opening
+
+All lessons live in the `OPENINGS` array inside `<script id="data">`. Add one object:
+
+```js
+{
+  id: 'petrov',                 // unique id (used for the ✓ in localStorage)
+  group: 'e4',                  // 'white' | 'e4' | 'd4' | 'trap'  → sidebar section
+  side: 'b',                    // 'b' auto-flips the board to Black's side
+  name: 'Petrov Defense', eco: 'C42',
+  intro: '<b>Who is it for:</b> ... <b>Main idea:</b> ...',
+  main: {
+    moves: [
+      // [SAN, explanation, marks]
+      ['e4',  'White takes the center.', 'e2e4'],
+      ['e5',  'Black mirrors.', 'e7e5'],
+      ['Nf3', 'Attack e5.', 'g1f3 o:f3e5'],
+      ['Nf6', 'Counterattack e4 instead of defending.', 'g8f6 r:f6e4 e4']
+    ],
+    plan: ['Bullet 1', 'Bullet 2', 'Bullet 3']
+  },
+  branches: [
+    {
+      label: 'If White plays 3.Nxe5', // button text
+      at: 4,                          // main-line half-moves played before the branch starts
+      moves: [['Nxe5', '...', 'f3e5'], ['d6', '...', 'd7d6 o:d6e5']],
+      plan: ['...']
+    }
+  ]
+}
+```
+
+- **SAN**: standard notation (`Nf3`, `O-O`, `exd5`, `e8=Q`). Add `?`, `??`, `!`, `?!` to show a
+  verdict – Coach Cat looks shocked on `?` and starry-eyed on `!` and checkmates.
+- **marks** (space-separated): `e2e4` = arrow, `d5` = highlighted square. Prefix a color:
+  `g:` green (default), `o:` orange, `r:` red, `b:` blue – e.g. `r:c4f7 o:f7`.
+- **at**: e.g. `at: 6` means the branch replaces White's 4th move (after 1.e4 e5 2.Nf3 Nc6 3.Bb5 a6).
+
+Then reload the page: the self-test reports `✅ Self-test OK` in the console, or tells you exactly
+which move is wrong.
