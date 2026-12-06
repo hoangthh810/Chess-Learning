@@ -673,6 +673,379 @@ const OPENINGS = [
     }
   ]
 },
+{
+  id: 'scotch', group: 'white', side: 'w',
+  name: 'Scotch Game', eco: 'C44–C45',
+  intro: '<b>Dành cho:</b> người cầm Trắng thích mở thế cờ sớm, ít lý thuyết. <b>Ý tưởng chính:</b> đẩy 3.d4 ngay để phá e5, đổi tốt trung tâm, giành không gian và phát triển quân thật nhanh. Trắng thường được thế cờ thoáng, dễ tấn công cánh Vua.',
+  main: {
+    moves: [
+      ['e4', 'Chiếm trung tâm.', 'e2e4 d5 f5'],
+      ['e5', 'Đen đáp đối xứng.', 'e7e5'],
+      ['Nf3', 'Phát triển và tấn công e5.', 'g1f3 o:f3e5'],
+      ['Nc6', 'Bảo vệ e5.', 'b8c6 b:c6e5'],
+      ['d4', 'Đặc trưng của Scotch: tấn công e5 lần nữa và mở trung tâm ngay lập tức.', 'd2d4 o:d4e5 r:e5'],
+      ['exd4', 'Đen gần như buộc phải đổi tốt.', 'e5d4'],
+      ['Nxd4', 'Mã bắt lại và đứng ở trung tâm. Trắng có tốt e4, Đen mất tốt trung tâm.', 'f3d4 d4 e4'],
+      ['Nf6', 'Đen phát triển và tấn công e4.', 'g8f6 o:f6e4'],
+      ['Nc3', 'Bảo vệ e4 bằng quân phát triển – đơn giản và tốt.', 'b1c3 c3e4'],
+      ['Bb4', 'Tượng ghim Mã c3 (Mã không thể đi vì sẽ lộ Vua), tăng áp lực lên e4.', 'f8b4 r:b4e1 o:e4'],
+      ['Nxc6', 'Đổi Mã trước để Đen không có ...Nxd4, đồng thời làm tốt Đen bị kéo sang c6.', 'd4c6'],
+      ['bxc6', 'Đen bắt lại về trung tâm.', 'b7c6'],
+      ['Bd3', 'Tượng bảo vệ e4 và chuẩn bị nhập thành.', 'f1d3 d3e4'],
+      ['d5', 'Đen phá trung tâm của Trắng.', 'd7d5 o:d5e4'],
+      ['exd5', 'Trắng đổi tốt.', 'e4d5'],
+      ['cxd5', 'Đen bắt lại, có cặp tốt c7–d5.', 'c6d5 d5'],
+      ['O-O', 'Nhập thành, đồng thời gỡ ghim cho Mã c3.', 'e1g1'],
+      ['O-O', 'Đen nhập thành.', 'e8g8'],
+      ['Bg5', 'Ghim Mã f6 vào Hậu – Mã f6 là quân bảo vệ chính của Vua Đen.', 'c1g5 r:g5d8 o:f6'],
+      ['c6', 'Củng cố tốt d5.', 'c7c6 d5'],
+      ['Qf3', 'Hậu tấn công f6 lần thứ hai và hướng sang cánh Vua.', 'd1f3 r:f3f6 r:g5f6'],
+      ['Be7', 'Tượng lùi để bảo vệ Mã f6.', 'b4e7 e7f6'],
+      ['Rae1', 'Xe lên cột e mở – mọi quân Trắng đều đã tham chiến.', 'a1e1 e1e7'],
+      ['Rb8', 'Xe Đen dùng cột b mở để đánh vào b2.', 'a8b8 r:b8b2'],
+      ['b3', 'Đẩy tốt b lên để không còn bị Xe tấn công.', 'b2b3'],
+      ['h6', 'Đuổi Tượng g5.', 'h7h6 o:h6g5'],
+      ['Bh4', 'Tượng lùi nhưng vẫn giữ ghim.', 'g5h4 r:h4d8'],
+      ['Be6', 'Đen phát triển quân cuối cùng. Thế cờ cân bằng, Trắng có thế cờ thoáng hơn một chút.', 'c8e6']
+    ],
+    plan: [
+      'Đưa Mã c3 sang e2–d4 hoặc a4 để đánh vào tốt c5/c6 yếu.',
+      'Chồng Xe trên cột e và nhắm vào tốt e6/Tượng e7.',
+      'Tượng d3 + Hậu f3 nhắm cánh Vua; sẵn sàng Bxf6 phá cấu trúc tốt Đen.',
+      'Đen có tốt "treo" c6–d5: tấn công chúng bằng c4 khi thích hợp.'
+    ]
+  },
+  branches: [
+    {
+      label: 'Nếu Đen đi 4...Bc5 (Hệ Cổ điển)', at: 7,
+      moves: [
+        ['Bc5', 'Tượng tấn công Mã d4.', 'f8c5 o:c5d4'],
+        ['Nxc6', 'Đổi Mã để tránh mất thời gian.', 'd4c6'],
+        ['Qf6', 'Bẫy! Đen dọa Qxf2# (Hậu + Tượng c5 cùng nhắm f2).', 'd8f6 r:f6f2 r:c5f2 r:f2'],
+        ['Qd2', 'Hậu bảo vệ f2 theo hàng 2 (Qf3 cũng được).', 'd1d2 d2f2'],
+        ['dxc6', 'Đen bắt lại, mở đường cho Tượng c8.', 'd7c6'],
+        ['Nc3', 'Phát triển.', 'b1c3'],
+        ['Be6', 'Tượng ra.', 'c8e6'],
+        ['Na4', 'Mã đuổi Tượng c5 – quân mạnh nhất của Đen.', 'c3a4 o:a4c5'],
+        ['Rd8', 'Xe lên cột d nhắm Hậu d2.', 'a8d8 r:d8d2'],
+        ['Bd3', 'Tượng chặn cột d.', 'f1d3'],
+        ['Bd4', 'Tượng né vào d4 rất mạnh.', 'c5d4'],
+        ['O-O', 'Nhập thành.', 'e1g1'],
+        ['Ne7', 'Phát triển.', 'g8e7'],
+        ['c3', 'Đuổi Tượng d4.', 'c2c3 o:c3d4'],
+        ['b5', 'Đen phản đòn: đuổi Mã a4.', 'b7b5 o:b5a4'],
+        ['cxd4', 'Trắng ăn Tượng.', 'c3d4'],
+        ['bxa4', 'Đen ăn Mã. Cân bằng về quân, thế cờ sắc bén.', 'b5a4']
+      ],
+      plan: [
+        'Trắng có trung tâm d4–e4: chuẩn bị <b>e5</b> hoặc <b>f4–f5</b>.',
+        'Đưa Tượng c1 lên b2 hoặc e3, Xe vào cột c và d.',
+        'Đen có tốt cánh Hậu rời rạc (a4, a7, c6): tấn công chúng ở tàn cuộc.'
+      ]
+    },
+    {
+      label: 'Đen đánh sai: 4...Nxd4?!', at: 7,
+      moves: [
+        ['Nxd4?!', 'Đổi Mã nhưng đưa Hậu Trắng vào trung tâm mà không bị đuổi bằng ...Nc6 nữa.', 'c6d4'],
+        ['Qxd4', 'Hậu đứng ở d4 rất mạnh: nhìn a7, g7 và toàn trung tâm.', 'd1d4 b:d4a7 b:d4g7'],
+        ['Ne7', 'Đen muốn đưa Mã sang c6 để đuổi Hậu, nhưng mất thời gian.', 'g8e7 o:e7c6'],
+        ['Bc4', 'Phát triển và nhắm f7.', 'f1c4 r:c4f7'],
+        ['Nc6', 'Đuổi Hậu.', 'e7c6 o:c6d4'],
+        ['Qd5', 'Hậu đến d5 và dọa <b>Qxf7#</b>!', 'd4d5 r:d5f7 r:c4f7 r:f7'],
+        ['Qf6', 'Đen phải bảo vệ f7.', 'd8f6 f6f7'],
+        ['O-O', 'Trắng nhập thành – đã có 2 quân ra + Vua an toàn.', 'e1g1'],
+        ['d6', 'Đen mở đường Tượng.', 'd7d6'],
+        ['Nc3', 'Trắng phát triển vượt trội.', 'b1c3']
+      ],
+      plan: [
+        'Tận dụng phát triển vượt trội: <b>f4</b> chuẩn bị e5 mở cột f.',
+        'Đưa Tượng c1 lên e3 hoặc g5 (đuổi Hậu f6).',
+        'Giữ áp lực lên f7: Tượng c4 + Xe f1.',
+        'Bài học: đừng để Hậu đối phương đứng ở trung tâm mà không thể đuổi.'
+      ]
+    }
+  ]
+},
+{
+  id: 'vienna', group: 'white', side: 'w',
+  name: 'Vienna Game', eco: 'C25–C29',
+  intro: '<b>Dành cho:</b> người cầm Trắng thích tấn công, muốn tránh Petrov. <b>Ý tưởng chính:</b> 2.Nc3 giữ cho tốt f được tự do để đẩy <b>f4</b> (giống King\'s Gambit nhưng an toàn hơn). Trắng muốn mở cột f để tấn công cánh Vua.',
+  main: {
+    moves: [
+      ['e4', 'Chiếm trung tâm.', 'e2e4 d5 f5'],
+      ['e5', 'Đen đáp đối xứng.', 'e7e5'],
+      ['Nc3', 'Phát triển Mã nhưng chưa ra Nf3 để tốt f vẫn có thể đẩy lên f4.', 'b1c3 o:f2f4'],
+      ['Nf6', 'Đen phát triển và tấn công e4.', 'g8f6 o:f6e4'],
+      ['f4', 'Vienna Gambit: tấn công e5, muốn mở cột f.', 'f2f4 o:f4e5'],
+      ['d5', 'Nước đúng: phản công ngay ở trung tâm.', 'd7d5 o:d5e4'],
+      ['fxe5', 'Trắng ăn tốt e5, đuổi Mã f6.', 'f4e5 o:e5f6'],
+      ['Nxe4', 'Mã nhảy vào e4 – một ô trung tâm rất mạnh.', 'f6e4 e4'],
+      ['Nf3', 'Phát triển, bảo vệ e5 và chuẩn bị d4.', 'g1f3 f3e5'],
+      ['Be7', 'Phát triển, chuẩn bị nhập thành.', 'f8e7'],
+      ['d4', 'Trung tâm vững chắc: tốt d4–e5.', 'd2d4 d4 e5'],
+      ['O-O', 'Đen nhập thành.', 'e8g8'],
+      ['Bd3', 'Tượng nhắm Mã e4 và cánh Vua Đen (h7).', 'f1d3 o:d3e4 b:d3h7'],
+      ['f5', 'Đen củng cố Mã e4 bằng tốt.', 'f7f5 e4'],
+      ['exf6', 'Bắt tốt qua đường! Mở cột f.', 'e5f6 f6'],
+      ['Bxf6', 'Tượng bắt lại, nhắm d4.', 'e7f6 o:f6d4'],
+      ['O-O', 'Nhập thành, Xe f1 lên cột f mở.', 'e1g1 f1f6'],
+      ['Nc6', 'Đen phát triển, tấn công thêm d4.', 'b8c6 o:c6d4'],
+      ['Nxe4', 'Trắng đổi bỏ Mã e4 mạnh của Đen.', 'c3e4'],
+      ['dxe4', 'Đen bắt lại.', 'd5e4'],
+      ['Bxe4', 'Tượng ăn tốt.', 'd3e4'],
+      ['Nxd4', 'Đen lấy lại tốt d4.', 'c6d4'],
+      ['Nxd4', 'Trắng đổi Mã.', 'f3d4'],
+      ['Bxd4+', 'Tượng ăn lại kèm chiếu. (Đừng 13.Qxd4?? vì 13...Qxd4+ mất Hậu.)', 'f6d4 r:d4g1'],
+      ['Kh1', 'Vua né. Thế cờ cân bằng, rất thoáng.', 'g1h1']
+    ],
+    plan: [
+      'Tranh cột f mở: đổi Xe hoặc chồng Xe trên cột f.',
+      'Tượng e4 nhắm h7 – kết hợp Hậu h5 để tấn công.',
+      'Phát triển nhanh Tượng c1 (Bf4, Bg5) và đưa Hậu ra.',
+      'Cấu trúc tốt đối xứng: chú ý đa số tốt cánh Hậu.'
+    ]
+  },
+  branches: [
+    {
+      label: 'Đen đánh sai: 3...exf4?!', at: 5,
+      moves: [
+        ['exf4?!', 'Đen ăn tốt nhưng để Trắng đẩy e5 đuổi Mã.', 'e5f4'],
+        ['e5', 'Tốt đuổi Mã f6 với tốc độ.', 'e4e5 o:e5f6'],
+        ['Ng8', 'Mã phải về nhà – Đen mất rất nhiều thời gian.', 'f6g8'],
+        ['Nf3', 'Phát triển, ngăn ...Qh4+.', 'g1f3 r:h4'],
+        ['d6', 'Đen phá tốt e5.', 'd7d6 o:d6e5'],
+        ['d4', 'Trắng giữ trung tâm.', 'd2d4 d4e5'],
+        ['dxe5', 'Đen đổi.', 'd6e5'],
+        ['Qe2', 'Hậu nhắm cột e – Vua Đen vẫn ở e8.', 'd1e2 r:e2e8'],
+        ['Bb4', 'Đen phát triển và ghim Mã c3.', 'f8b4'],
+        ['Qxe5+', 'Hậu ăn tốt kèm chiếu.', 'e2e5 r:e5e8'],
+        ['Qe7', 'Đen chặn chiếu, đề nghị đổi Hậu.', 'd8e7'],
+        ['Qxe7+', 'Đổi Hậu.', 'e5e7'],
+        ['Nxe7', 'Đen bắt lại.', 'g8e7'],
+        ['Bxf4', 'Trắng lấy lại tốt, phát triển vượt trội.', 'c1f4']
+      ],
+      plan: [
+        'Trắng phát triển nhanh hơn: nhập thành dài (O-O-O) để Xe lên cột d.',
+        'Bd3, Kd2/O-O-O, Xe d1 nhắm c7 và d7.',
+        'Bài học: khi đối thủ có thể đuổi Mã bằng tốt, đừng ăn tốt bừa.'
+      ]
+    },
+    {
+      label: 'Nếu Đen đi 2...Nc6', at: 3,
+      moves: [
+        ['Nc6', 'Đen phát triển Mã, bảo vệ e5.', 'b8c6'],
+        ['Bc4', 'Tượng nhắm f7.', 'f1c4 r:c4f7'],
+        ['Bc5', 'Đen ra Tượng đối xứng – nhưng bỏ trống g7!', 'f8c5 o:g7'],
+        ['Qg4', 'Hậu tấn công g7 (Tượng f8 đã đi, không ai bảo vệ g7).', 'd1g4 r:g4g7 r:g7'],
+        ['g6', 'Đen chặn, nhưng giờ f7 yếu hơn.', 'g7g6'],
+        ['Qf3', 'Dọa Qxf7# (Hậu + Tượng c4 cùng nhắm f7).', 'g4f3 r:f3f7 r:c4f7 r:f7'],
+        ['Nf6', 'Đen chặn cột f.', 'g8f6'],
+        ['Nge2', 'Phát triển Mã sang e2 (chuẩn bị g4–g5 đuổi Mã f6).', 'g1e2'],
+        ['d6', 'Đen mở đường Tượng.', 'd7d6'],
+        ['d3', 'Củng cố e4, mở Tượng c1.', 'd2d3'],
+        ['Bg4', 'Đuổi Hậu.', 'c8g4 o:g4f3'],
+        ['Qg3', 'Hậu lùi g3 nhưng vẫn nhắm cánh Vua Đen. Trắng thoải mái.', 'f3g3']
+      ],
+      plan: [
+        'Bg5 ghim Mã f6, rồi f4 mở cột f.',
+        'Nhập thành dài hoặc ngắn tùy Đen; giữ Hậu ở g3 gây sức ép.',
+        'Bài học: khi Tượng f8 rời đi, ô g7 có thể bị Hậu tấn công.'
+      ]
+    }
+  ]
+},
+{
+  id: 'london', group: 'white', side: 'w',
+  name: 'London System', eco: 'D02 / A46',
+  intro: '<b>Dành cho:</b> người cầm Trắng muốn một "hệ thống" chơi được với gần như mọi nước đi của Đen. <b>Ý tưởng chính:</b> d4, Bf4, e3, Nf3, c3, Bd3, Nbd2 – xây "kim tự tháp" tốt c3–d4–e3 rất chắc chắn. Sau đó Mã vào e5, đẩy f4 rồi tấn công cánh Vua.',
+  main: {
+    moves: [
+      ['d4', 'Chiếm trung tâm bằng tốt Hậu.', 'd2d4 e5 c5'],
+      ['d5', 'Đen đáp đối xứng.', 'd7d5'],
+      ['Bf4', 'Tượng ra NGAY trước khi đi e3 (nếu e3 trước, Tượng c1 bị kẹt). Đây là "chữ ký" của London.', 'c1f4 b:f4b8'],
+      ['Nf6', 'Đen phát triển Mã.', 'g8f6'],
+      ['e3', 'Mở đường cho Tượng f1, củng cố d4.', 'e2e3 d4'],
+      ['e6', 'Đen mở đường Tượng f8.', 'e7e6'],
+      ['Nf3', 'Phát triển, kiểm soát e5.', 'g1f3 f3e5'],
+      ['c5', 'Đen tấn công d4 – nước tích cực nhất.', 'c7c5 o:c5d4'],
+      ['c3', 'Hoàn thành "kim tự tháp" c3–d4–e3: d4 không thể bị phá.', 'c2c3 c3 d4 e3'],
+      ['Nc6', 'Thêm áp lực lên d4.', 'b8c6 o:c6d4'],
+      ['Nbd2', 'Mã ra d2: hỗ trợ e4 hoặc Ne5, không cản tốt c.', 'b1d2'],
+      ['Bd6', 'Đen đề nghị đổi Tượng f4 – quân tốt nhất của Trắng.', 'f8d6 o:d6f4'],
+      ['Bg3', 'Tượng lùi để giữ lại; nếu Đen đổi Bxg3 thì hxg3 mở cột h cho Xe.', 'f4g3 b:h1h7'],
+      ['O-O', 'Đen nhập thành.', 'e8g8'],
+      ['Bd3', 'Tượng nhắm h7 – mục tiêu tấn công chính.', 'f1d3 r:d3h7'],
+      ['b6', 'Đen chuẩn bị đưa Tượng c8 lên b7.', 'b7b6'],
+      ['Ne5', 'Mã nhảy vào tiền đồn e5 – trung tâm của mọi kế hoạch tấn công.', 'f3e5 e5'],
+      ['Bb7', 'Đen phát triển nốt Tượng.', 'c8b7'],
+      ['f4', 'Củng cố Mã e5 và chuẩn bị tấn công (Rf3–h3, Qf3...).', 'f2f4 f4e5'],
+      ['Ne7', 'Mã Đen chuyển sang f5 để đánh vào e3 và g3.', 'c6e7 o:e7f5'],
+      ['O-O', 'Nhập thành.', 'e1g1'],
+      ['Nf5', 'Mã f5 nhắm Tượng g3 và tốt e3.', 'e7f5 o:f5g3 o:f5e3'],
+      ['Bf2', 'Tượng lùi f2 bảo vệ e3.', 'g3f2 f2e3'],
+      ['Be7', 'Tượng Đen lùi bảo vệ cánh Vua.', 'd6e7'],
+      ['g4', 'Tấn công! Đuổi Mã f5 bằng tốt.', 'g2g4 o:g4f5'],
+      ['Nd6', 'Mã lùi.', 'f5d6'],
+      ['Qf3', 'Hậu sang cánh Vua, chuẩn bị g5.', 'd1f3 o:g4g5'],
+      ['Nde4', 'Đen chiếm ô e4 để chặn tấn công. Thế cờ căng thẳng.', 'd6e4']
+    ],
+    plan: [
+      'Tiếp tục tấn công cánh Vua: <b>g5</b> đuổi Mã f6, Qh3, Rf3–h3.',
+      'Giữ Mã e5 thật chắc (f4, d4); có thể đổi trên e4 rồi đánh vào h7.',
+      'Nếu Đen phá cánh Hậu bằng ...c4, đừng hoảng: tấn công cánh Vua nhanh hơn.',
+      'Luôn nhớ: Bf4 trước, e3 sau.'
+    ]
+  },
+  branches: [
+    {
+      label: 'Nếu Đen đánh vào b2: 3...c5 và ...Qb6', at: 5,
+      moves: [
+        ['c5', 'Đen tấn công d4 ngay.', 'c7c5 o:c5d4'],
+        ['c3', 'Kim tự tháp: giữ d4.', 'c2c3 d4'],
+        ['Qb6', 'Hậu tấn công b2 – Tượng c1 đã đi nên b2 không ai bảo vệ!', 'd8b6 r:b6b2 r:b2'],
+        ['Qb3', 'Đơn giản nhất: đề nghị đổi Hậu và bảo vệ b2.', 'd1b3 b3b6'],
+        ['c4', 'Đen đuổi Hậu, chiếm không gian.', 'c5c4 o:c4b3'],
+        ['Qc2', 'Hậu lùi.', 'b3c2'],
+        ['Bf5', 'Đen tấn công Hậu lần nữa.', 'c8f5 o:f5c2'],
+        ['Qc1', 'Hậu lùi về c1 – trông thụ động nhưng rất chắc chắn.', 'c2c1'],
+        ['e6', 'Đen phát triển.', 'e7e6'],
+        ['Nd2', 'Phát triển, chuẩn bị e4 hoặc b3.', 'b1d2'],
+        ['Nc6', 'Đen phát triển.', 'b8c6'],
+        ['Ngf3', 'Phát triển Mã g1.', 'g1f3'],
+        ['Be7', 'Đen chuẩn bị nhập thành.', 'f8e7'],
+        ['Be2', 'Tượng ra e2 (d3 bị tốt c4 kiểm soát).', 'f1e2 r:d3'],
+        ['O-O', 'Đen nhập thành.', 'e8g8'],
+        ['O-O', 'Trắng nhập thành.', 'e1g1']
+      ],
+      plan: [
+        'Phá chuỗi tốt của Đen bằng <b>b3</b> (đánh vào c4) hoặc <b>e4</b>.',
+        'Đưa Hậu trở lại hoạt động (Qc2 hoặc Qd1) khi an toàn.',
+        'Ghi nhớ: khi Bf4 rời c1, luôn để ý tốt b2.'
+      ]
+    },
+    {
+      label: 'Nếu Đen đi 1...Nf6 và xây hệ Ấn Độ (...g6)', at: 1,
+      moves: [
+        ['Nf6', 'Đen chưa đi tốt trung tâm.', 'g8f6'],
+        ['Bf4', 'Vẫn là "chữ ký" London.', 'c1f4'],
+        ['g6', 'Đen chuẩn bị đưa Tượng lên g7.', 'g7g6'],
+        ['Nf3', 'Phát triển.', 'g1f3'],
+        ['Bg7', 'Tượng g7 nhắm d4 và b2.', 'f8g7 o:g7b2'],
+        ['e3', 'Mở đường Tượng f1.', 'e2e3'],
+        ['O-O', 'Đen nhập thành.', 'e8g8'],
+        ['Be2', 'Tượng ra e2 an toàn (đối với hệ ...g6, Tượng ở d3 dễ bị ...e5 đánh).', 'f1e2'],
+        ['d6', 'Đen chuẩn bị ...e5.', 'd7d6 o:e7e5'],
+        ['h3', 'Tạo ô lùi h2 cho Tượng f4 để không bị ...Nh5 đổi.', 'h2h3 b:f4h2 r:h5'],
+        ['c5', 'Đen tấn công d4.', 'c7c5 o:c5d4'],
+        ['c3', 'Kim tự tháp quen thuộc.', 'c2c3 d4'],
+        ['Nc6', 'Đen phát triển.', 'b8c6'],
+        ['O-O', 'Trắng nhập thành – thế cờ chắc chắn.', 'e1g1']
+      ],
+      plan: [
+        'Nbd2, Qc2/Qb3; nếu Đen đẩy ...e5 thì dxe5 dxe5 rồi đổi Hậu.',
+        'Có thể chơi a4–a5 lấy không gian cánh Hậu.',
+        'Giữ Tượng f4–h2 để luôn nhắm đường chéo b8–h2.'
+      ]
+    }
+  ]
+},
+{
+  id: 'queens-gambit', group: 'white', side: 'w',
+  name: "Queen's Gambit (Gambit Hậu)", eco: 'D06–D69',
+  intro: '<b>Dành cho:</b> người cầm Trắng chơi 1.d4 muốn tranh trung tâm một cách cổ điển. <b>Ý tưởng chính:</b> 2.c4 "thí" tốt c để kéo tốt d5 của Đen ra khỏi trung tâm. Nếu Đen ăn, Trắng dễ dàng lấy lại; nếu Đen giữ d5, Trắng gây sức ép lâu dài bằng Nc3, Bg5, Rc1.',
+  main: {
+    moves: [
+      ['d4', 'Chiếm trung tâm.', 'd2d4 e5 c5'],
+      ['d5', 'Đen đáp đối xứng.', 'd7d5'],
+      ['c4', 'Gambit Hậu: tấn công d5, mời Đen rời trung tâm.', 'c2c4 o:c4d5'],
+      ['e6', 'Gambit Hậu từ chối (QGD): Đen giữ chắc d5.', 'e7e6 e6d5'],
+      ['Nc3', 'Thêm áp lực lên d5.', 'b1c3 o:c3d5'],
+      ['Nf6', 'Đen bảo vệ d5 thêm lần nữa.', 'g8f6 f6d5'],
+      ['Bg5', 'Ghim Mã f6 – Mã này đang bảo vệ d5.', 'c1g5 r:g5d8 o:f6'],
+      ['Be7', 'Gỡ ghim, chuẩn bị nhập thành.', 'f8e7'],
+      ['e3', 'Mở đường Tượng f1, củng cố d4.', 'e2e3 d4'],
+      ['O-O', 'Đen nhập thành.', 'e8g8'],
+      ['Nf3', 'Phát triển.', 'g1f3'],
+      ['Nbd7', 'Đen phát triển (chú ý: đừng nhầm với bẫy Elephant).', 'b8d7'],
+      ['Rc1', 'Xe lên cột c – chuẩn bị cho cột c sẽ mở.', 'a1c1 c1c7'],
+      ['c6', 'Đen củng cố d5.', 'c7c6 d5'],
+      ['Bd3', 'Phát triển Tượng.', 'f1d3'],
+      ['dxc4', 'Đen chờ đúng lúc Tượng vừa đi để ăn c4: Trắng mất thêm một nước.', 'd5c4'],
+      ['Bxc4', 'Lấy lại tốt.', 'd3c4'],
+      ['Nd5', 'Nước giải phóng: Mã đổi quân để giảm sức ép.', 'f6d5 o:d5c3'],
+      ['Bxe7', 'Trắng đổi Tượng.', 'g5e7'],
+      ['Qxe7', 'Đen bắt lại.', 'd8e7'],
+      ['O-O', 'Nhập thành.', 'e1g1'],
+      ['Nxc3', 'Đổi Mã.', 'd5c3'],
+      ['Rxc3', 'Xe bắt lại, rất hoạt động ở hàng 3.', 'c1c3'],
+      ['e5', 'Đen phá trung tâm để giải phóng Tượng c8.', 'e6e5 o:e5d4 b:c8g4'],
+      ['Qc2', 'Hậu chồng lên cột c.', 'd1c2'],
+      ['exd4', 'Đen đổi tốt.', 'e5d4'],
+      ['exd4', 'Trắng bắt lại: có tốt cô lập d4 nhưng quân rất hoạt động.', 'e3d4 o:d4'],
+      ['Nf6', 'Mã Đen chặn ô trước tốt d4.', 'd7f6'],
+      ['Re1', 'Xe lên cột e mở, đuổi Hậu e7.', 'f1e1 o:e1e7'],
+      ['Qd6', 'Hậu né, nhìn ô d5 và h2.', 'e7d6']
+    ],
+    plan: [
+      'Với tốt cô lập d4: tấn công bằng quân – Ne5, Bb3, Rce3 hoặc Rg3.',
+      'Không vội đổi quân; tìm cơ hội đẩy d5 khi được chuẩn bị.',
+      'Hậu c2 + Tượng nhắm h7 nếu Tượng chuyển về d3.',
+      'Đề phòng Đen chiếm ô d5 bằng quân.'
+    ]
+  },
+  branches: [
+    {
+      label: 'Nếu Đen ăn: 2...dxc4 (QGA)', at: 3,
+      moves: [
+        ['dxc4', 'Gambit Hậu chấp nhận: Đen ăn tốt nhưng không thể giữ lâu.', 'd5c4'],
+        ['e3', 'Mở đường Tượng f1 để lấy lại tốt c4.', 'e2e3 o:f1c4'],
+        ['Nf6', 'Đen phát triển.', 'g8f6'],
+        ['Bxc4', 'Lấy lại tốt với Tượng phát triển tích cực.', 'f1c4'],
+        ['e6', 'Đen mở đường Tượng f8.', 'e7e6'],
+        ['Nf3', 'Phát triển.', 'g1f3'],
+        ['c5', 'Đen tấn công trung tâm d4.', 'c7c5 o:c5d4'],
+        ['O-O', 'Nhập thành.', 'e1g1'],
+        ['a6', 'Chuẩn bị ...b5 đuổi Tượng.', 'a7a6 o:b7b5'],
+        ['a4', 'Ngăn ...b5 lấy không gian cánh Hậu.', 'a2a4 r:b5'],
+        ['Nc6', 'Đen phát triển.', 'b8c6'],
+        ['Qe2', 'Hậu chuẩn bị Rd1 và ủng hộ e4.', 'd1e2'],
+        ['cxd4', 'Đen đổi trung tâm.', 'c5d4'],
+        ['Rd1', 'Xe lên cột d trước khi bắt lại.', 'f1d1 d1d4'],
+        ['Be7', 'Đen phát triển.', 'f8e7'],
+        ['exd4', 'Bắt lại: tốt d4 cô lập nhưng quân Trắng hoạt động.', 'e3d4'],
+        ['O-O', 'Đen nhập thành.', 'e8g8'],
+        ['Nc3', 'Trắng phát triển hoàn tất, chuẩn bị d5.', 'b1c3 o:d4d5']
+      ],
+      plan: [
+        'Chuẩn bị <b>d5</b> mở thế cờ khi quân đã sẵn sàng.',
+        'Bg5 ghim Mã f6, Tượng c4 nhắm e6/f7.',
+        'Ne5 làm tiền đồn, Xe a1 có thể sang a3–d3.'
+      ]
+    },
+    {
+      label: 'Đen tham tốt: 2...dxc4 3.e3 b5?', at: 3,
+      moves: [
+        ['dxc4', 'Đen ăn tốt.', 'd5c4'],
+        ['e3', 'Chuẩn bị Bxc4.', 'e2e3 o:f1c4'],
+        ['b5?', 'Đen cố giữ tốt c4 – sai lầm phổ biến!', 'b7b5 c4'],
+        ['a4', 'Phá chuỗi tốt ngay.', 'a2a4 o:a4b5'],
+        ['c6', 'Đen bảo vệ b5.', 'c7c6 b5'],
+        ['axb5', 'Trắng ăn.', 'a4b5'],
+        ['cxb5', 'Đen bắt lại... nhưng đường chéo a8–h1 đã mở hoàn toàn!', 'c6b5 r:a8'],
+        ['Qf3!', 'Hậu tấn công Xe a8. Đen sẽ mất quân.', 'd1f3 r:f3a8 r:a8'],
+        ['Nc6', 'Đen chặn bằng Mã...', 'b8c6'],
+        ['Qxc6+', '...Hậu ăn Mã kèm chiếu.', 'f3c6 r:c6e8'],
+        ['Bd7', 'Chặn chiếu.', 'c8d7'],
+        ['Qe4', 'Hậu rút về an toàn. Trắng hơn một Mã.', 'c6e4']
+      ],
+      plan: [
+        'Phát triển nhanh và đổi quân – hơn một quân thì cứ đơn giản hóa.',
+        'Lấy lại tốt c4 khi thuận lợi (Nc3, b3).',
+        'Bài học: trong Gambit Hậu, cố giữ tốt c4 bằng ...b5 thường bị a4 + Qf3 trừng phạt.'
+      ]
+    }
+  ]
+},
 /*__OPENINGS__*/
 ];
 </script>
