@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning Chess Cat – Học khai cuộc cờ vua</title>
+<style>
+:root{
+  --bg:#302e2b; --panel:#262522; --panel2:#3c3a37; --line:#45423e;
+  --text:#ffffff; --muted:#bababa; --dim:#8b8987;
+  --light:#ebecd0; --dark:#739552; --accent:#81b64c; --accent2:#a3d160;
+  --orange:#f0a13b; --red:#e04f45; --blue:#4a9fe0;
+  --radius:10px; --shadow:0 4px 14px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.app{display:grid;grid-template-columns:280px minmax(0,1fr) 400px;gap:18px;padding:18px;height:100vh}
+
+/* ---------- Cột trái ---------- */
+.side{background:var(--panel);border-radius:var(--radius);box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden}
+.brand{display:flex;align-items:center;gap:10px;padding:16px 16px 10px}
+.brand svg{width:46px;height:46px;flex:none}
+.brand h1{font-size:19px;margin:0;line-height:1.15}
+.brand h1 small{display:block;font-size:12px;color:var(--muted);font-weight:400}
+.search{margin:6px 14px 10px;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;outline:none}
+.search:focus{border-color:var(--accent)}
+.list{overflow:auto;padding:0 8px 14px;flex:1}
+.group-title{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin:14px 8px 6px;font-weight:700}
+.item{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 10px;border-radius:7px;color:var(--muted)}
+.item:hover{background:var(--panel2);color:var(--text)}
+.item.active{background:var(--accent);color:#fff;font-weight:600}
+.item .name{flex:1}
+.item .check{color:var(--accent2);font-weight:700}
+.item.active .check{color:#fff}
+
+/* ---------- Cột giữa ---------- */
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-width:0}
+.board-wrap{width:min(100%,calc(100vh - 120px));max-width:760px}
+.board{position:relative;width:100%;aspect-ratio:1;border-radius:6px;overflow:hidden;box-shadow:var(--shadow);user-select:none}
+.controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.btn{background:var(--panel2);padding:9px 16px;border-radius:8px;font-size:18px;min-width:52px;box-shadow:0 3px 0 #1f1e1c;transition:background .15s}
+.btn:hover{background:#4a4845}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #1f1e1c}
+.btn:focus-visible,.item:focus-visible,.mv:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+
+/* ---------- Cột phải ---------- */
+.info{background:var(--panel);border-radius:var(--radius);box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden}
+.info-scroll{overflow:auto;padding:16px;flex:1;display:flex;flex-direction:column;gap:14px}
+.title-row h2{margin:0;font-size:21px;line-height:1.25}
+.eco{display:inline-block;margin-top:6px;background:var(--panel2);color:var(--muted);font-size:12px;padding:2px 8px;border-radius:5px}
+.intro{color:var(--muted);font-size:14px;margin:0}
+.box{background:var(--panel2);border-radius:8px;padding:12px}
+.box h3{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
+.moves{display:grid;grid-template-columns:38px 1fr 1fr;gap:2px 4px;font-size:14px;max-height:220px;overflow:auto}
+.moves .no{color:var(--dim);text-align:right;padding:3px 6px 3px 0}
+.mv{text-align:left;padding:3px 8px;border-radius:5px;font-weight:600;color:#e8e8e8}
+.mv:hover{background:#4a4845}
+.mv.cur{background:#5d5b57;color:#fff}
+.mv.branch{color:var(--orange)}
+.explain{font-size:15px;min-height:70px}
+.explain .san{font-weight:700;color:var(--accent2);margin-right:6px}
+.branches{display:flex;flex-direction:column;gap:6px}
+.bbtn{background:#2f3d24;border:1px solid var(--accent);color:#e6f3d6;padding:7px 10px;border-radius:7px;text-align:left;font-size:14px}
+.bbtn:hover{background:#3b4d2d}
+.bbtn.main{background:#3a3326;border-color:var(--orange);color:#ffe2b8}
+.plan ul{margin:4px 0 0;padding-left:20px}
+.plan li{margin:3px 0}
+.learn{margin:0 16px 16px;padding:11px;border-radius:8px;background:var(--accent);font-weight:700;box-shadow:0 4px 0 #5a8a2e;font-size:15px}
+.learn.done{background:var(--panel2);box-shadow:0 4px 0 #1f1e1c;color:var(--accent2)}
+.errors{display:none;background:#5c1f1b;border:1px solid var(--red);color:#ffd5d1;padding:10px 12px;border-radius:8px;font-size:13px;white-space:pre-wrap;max-height:160px;overflow:auto}
+.errors.show{display:block}
+
+/* ---------- Màn hình hẹp ---------- */
+@media (max-width:1100px){
+  .app{grid-template-columns:240px minmax(0,1fr);height:auto;min-height:100vh}
+  .info{grid-column:1 / -1}
+}
+@media (max-width:760px){
+  .app{grid-template-columns:1fr;padding:10px;gap:12px}
+  .side{max-height:300px}
+  .board-wrap{width:100%}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="31" fill="#81b64c"/>
+        <path d="M16 46 C14 34 15 24 18 14 L26 23 C30 22 34 22 38 23 L46 14 C49 24 50 34 48 46 C44 53 20 53 16 46Z" fill="#2b2a27"/>
+        <path d="M19 19 L24 24 L20 27Z M45 19 L40 24 L44 27Z" fill="#f0a13b"/>
+        <ellipse cx="25" cy="35" rx="3.6" ry="4.4" fill="#ebecd0"/><ellipse cx="39" cy="35" rx="3.6" ry="4.4" fill="#ebecd0"/>
+        <ellipse cx="25.6" cy="35.6" rx="1.5" ry="2.6" fill="#2b2a27"/><ellipse cx="39.6" cy="35.6" rx="1.5" ry="2.6" fill="#2b2a27"/>
+        <path d="M30 41 h4 l-2 2.2z" fill="#f0a13b"/>
+        <path d="M32 43.2 q-2 3 -5 2 M32 43.2 q2 3 5 2" stroke="#ebecd0" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+        <path d="M12 38 l9 1 M12 43 l9 -1 M52 38 l-9 1 M52 43 l-9 -1" stroke="#ebecd0" stroke-width="1.1" stroke-linecap="round"/>
+      </svg>
+      <h1>Learning Chess Cat<small>Nhìn là hiểu khai cuộc</small></h1>
+    </div>
+    <input id="search" class="search" type="search" placeholder="🔍 Tìm khai cuộc..." aria-label="Tìm khai cuộc">
+    <nav id="list" class="list"></nav>
+  </aside>
+
+  <main class="center">
+    <div class="board-wrap"><div id="board" class="board" aria-label="Bàn cờ"></div></div>
+    <div class="controls">
+      <button class="btn" id="bStart" title="Về đầu (Home)">⏮</button>
+      <button class="btn" id="bPrev" title="Lùi (←)">◀</button>
+      <button class="btn" id="bNext" title="Tiến (→)">▶</button>
+      <button class="btn" id="bEnd" title="Về cuối (End)">⏭</button>
+      <button class="btn" id="bFlip" title="Lật bàn cờ (F)">⇅</button>
+      <button class="btn" id="bSound" title="Bật/tắt âm thanh">🔊</button>
+    </div>
+  </main>
+
+  <section class="info">
+    <div class="info-scroll">
+      <div id="errors" class="errors" role="alert"></div>
+      <div class="title-row"><h2 id="oName"></h2><span id="oEco" class="eco"></span></div>
+      <p id="oIntro" class="intro"></p>
+      <div class="box"><h3>Nước đi</h3><div id="moves" class="moves"></div></div>
+      <div id="branches" class="branches"></div>
+      <div class="box explain" id="explain" aria-live="polite"></div>
+      <div class="box plan" id="plan" hidden></div>
+    </div>
+    <button id="bLearn" class="learn">✓ Đánh dấu đã học</button>
+  </section>
+</div>
+
+<script id="engine">
+</script>
+
+<script id="data">
+</script>
+
+<script id="app">
+</script>
+</body>
+</html>
