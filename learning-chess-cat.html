@@ -42,6 +42,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .btn{background:var(--panel2);padding:9px 16px;border-radius:8px;font-size:18px;min-width:52px;box-shadow:0 3px 0 #1f1e1c;transition:background .15s}
 .btn:hover{background:#4a4845}
+.btn:disabled{opacity:.35;cursor:default}
 .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #1f1e1c}
 .btn:focus-visible,.item:focus-visible,.mv:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
 
@@ -53,7 +54,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .intro{color:var(--muted);font-size:14px;margin:0}
 .box{background:var(--panel2);border-radius:8px;padding:12px}
 .box h3{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
-.moves{display:grid;grid-template-columns:38px 1fr 1fr;gap:2px 4px;font-size:14px;max-height:220px;overflow:auto}
+.moves{position:relative;display:grid;grid-template-columns:38px 1fr 1fr;gap:2px 4px;font-size:14px;max-height:220px;overflow:auto}
 .moves .no{color:var(--dim);text-align:right;padding:3px 6px 3px 0}
 .mv{text-align:left;padding:3px 8px;border-radius:5px;font-weight:600;color:#e8e8e8}
 .mv:hover{background:#4a4845}
@@ -350,6 +351,13 @@ function selfTest(openings) {
 </script>
 
 <script id="data">
+/* ===== DỮ LIỆU KHAI CUỘC =====
+   Mỗi nước: [SAN, giải thích, minh họa]. Minh họa: "g1f3" = mũi tên, "e5" = tô ô;
+   tiền tố màu g: (xanh lá, mặc định) o: (cam) r: (đỏ) b: (xanh dương). Ví dụ: "r:c4f7 o:f7".
+   Nhánh rẽ: at = số nửa nước của nhánh chính đi trước điểm rẽ. */
+const OPENINGS = [
+/*__OPENINGS__*/
+];
 </script>
 
 <script id="app">
@@ -448,7 +456,199 @@ function renderBoard(pos, lastMove, marksStr, anim) {
   }
 }
 
-renderBoard(startPos(), null, '', null);
+/* ===== Lưu trữ (localStorage có thể bị chặn khi mở file trực tiếp → bọc try/catch) ===== */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* bỏ qua */ } }
+};
+
+/* ===== Âm thanh tạo bằng Web Audio API ===== */
+let actx = null, soundOn = store.get('lcc.sound', true);
+function noise(t, dur, freq, vol) {
+  const len = Math.floor(actx.sampleRate * dur), buf = actx.createBuffer(1, len, actx.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+  const src = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
+  src.buffer = buf; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 1.2; g.gain.value = vol;
+  src.connect(f).connect(g).connect(actx.destination);
+  src.start(t);
+}
+function tone(t, freq, dur, vol) {
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = 'triangle'; o.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(actx.destination);
+  o.start(t); o.stop(t + dur);
+}
+function playSound(kind) {
+  if (!soundOn) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const t = actx.currentTime + 0.01;
+    if (kind === 'capture') { noise(t, 0.09, 900, 1.6); tone(t, 150, 0.09, 0.35); }
+    else if (kind === 'castle') { noise(t, 0.05, 1700, 1.1); noise(t + 0.1, 0.05, 1300, 1.1); }
+    else if (kind === 'check') { noise(t, 0.05, 1700, 1); tone(t + 0.04, 880, 0.13, 0.22); tone(t + 0.16, 660, 0.18, 0.22); }
+    else noise(t, 0.05, 1800, 1.1);
+  } catch (e) { /* trình duyệt không hỗ trợ âm thanh */ }
+}
+const soundKind = p => /[+#]/.test(p.san) ? 'check' : p.move.castle ? 'castle' : p.move.captured ? 'capture' : 'move';
+
+/* ===== Trạng thái & giao diện ===== */
+const $ = id => document.getElementById(id);
+const GROUPS = [['white', 'Cầm Trắng'], ['e4', 'Đen đáp 1.e4'], ['d4', 'Đen đáp 1.d4'], ['trap', 'Bẫy khai cuộc']];
+const S = { op: null, bi: -1, plies: [], mainPlies: [], ply: 0 };
+const learned = new Set(store.get('lcc.learned', []));
+const moveLabel = (i, san, note) => `${Math.floor(i / 2) + 1}.${i % 2 ? '..' : ''} ${san}${note || ''}`;
+
+function renderList() {
+  const q = $('search').value.trim().toLowerCase();
+  let html = '';
+  for (const [g, title] of GROUPS) {
+    const items = OPENINGS.filter(o => o.group === g && (o.name + ' ' + o.eco).toLowerCase().includes(q));
+    if (!items.length) continue;
+    html += `<div class="group-title">${title}</div>`;
+    for (const o of items)
+      html += `<button class="item${S.op === o ? ' active' : ''}" data-id="${o.id}"><span class="name">${o.name}</span>${learned.has(o.id) ? '<span class="check" title="Đã học">✓</span>' : ''}</button>`;
+  }
+  $('list').innerHTML = html || '<div class="group-title">Không tìm thấy</div>';
+}
+
+function selectOpening(id) {
+  S.op = OPENINGS.find(o => o.id === id) || OPENINGS[0];
+  store.set('lcc.last', S.op.id);
+  flipped = S.op.side === 'b';   // học khai cuộc của Đen → lật bàn về phía Đen
+  S.mainPlies = buildLine(S.op, -1).plies;
+  $('oName').textContent = S.op.name;
+  $('oEco').textContent = 'ECO ' + S.op.eco;
+  $('oIntro').innerHTML = S.op.intro;
+  S.ply = 0;
+  setBranch(-1, 0);
+  renderList();
+}
+
+function setBranch(bi, ply) {
+  S.bi = bi;
+  S.plies = bi < 0 ? S.mainPlies : buildLine(S.op, bi).plies;
+  goto(ply);
+}
+
+function goto(ply) {
+  ply = Math.max(0, Math.min(ply, S.plies.length));
+  const prev = S.ply;
+  S.ply = ply;
+  let anim = null;
+  if (ply === prev + 1) { anim = S.plies[ply - 1].move; playSound(soundKind(S.plies[ply - 1])); }
+  else if (ply === prev - 1 && S.plies[prev - 1]) anim = Object.assign({ back: true }, S.plies[prev - 1].move);
+  render(anim);
+}
+
+function render(anim) {
+  const cur = S.plies[S.ply - 1];
+  renderBoard(cur ? cur.pos : startPos(), cur && cur.move, cur ? cur.marks : '', anim);
+
+  // Danh sách nước đi
+  const forks = new Set((S.op.branches || []).map(b => b.at));
+  let mv = '';
+  S.plies.forEach((p, i) => {
+    if (i % 2 === 0) mv += `<span class="no">${i / 2 + 1}.</span>`;
+    mv += `<button class="mv${i === S.ply - 1 ? ' cur' : ''}${p.branch ? ' branch' : ''}" data-ply="${i + 1}">${p.san}${p.note}${S.bi < 0 && forks.has(i + 1) ? ' <small title="Có nhánh rẽ sau nước này">⑂</small>' : ''}</button>`;
+  });
+  if (S.plies.length % 2) mv += '<span></span>';
+  $('moves').innerHTML = mv;
+  const curBtn = $('moves').querySelector('.mv.cur'), box = $('moves');
+  if (curBtn) {
+    if (curBtn.offsetTop < box.scrollTop) box.scrollTop = curBtn.offsetTop;
+    else if (curBtn.offsetTop + curBtn.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = curBtn.offsetTop + curBtn.offsetHeight - box.clientHeight;
+  }
+
+  // Nhánh rẽ
+  const brs = (S.op.branches || []).map((b, i) => ({ b, i }));
+  const here = brs.filter(x => x.b.at === S.ply);
+  let bh = '';
+  if (here.length) {
+    const mainNext = S.mainPlies[S.ply];
+    bh += '<div class="box"><h3>Tại đây có nhiều phương án</h3><div class="branches">';
+    if (mainNext) bh += `<button class="bbtn main" data-bi="-1">▶ Nhánh chính: ${moveLabel(S.ply, mainNext.san, mainNext.note)}</button>`;
+    for (const { b, i } of here) bh += `<button class="bbtn" data-bi="${i}">⑂ ${b.label}</button>`;
+    bh += '</div></div>';
+  } else if (brs.length && S.bi < 0) {
+    bh += '<div class="box"><h3>Các nhánh rẽ trong bài</h3><div class="branches">';
+    for (const { b, i } of brs) bh += `<button class="bbtn" data-bi="${i}">⑂ ${b.label}</button>`;
+    bh += '</div></div>';
+  }
+  if (S.bi >= 0) bh += `<button class="bbtn main" data-back="1">↩ Quay lại nhánh chính</button>`;
+  $('branches').innerHTML = bh;
+
+  // Giải thích
+  $('explain').innerHTML = cur
+    ? `<h3>${S.bi >= 0 && cur.branch ? 'Nhánh: ' + S.op.branches[S.bi].label : 'Giải thích'}</h3><span class="san">${moveLabel(S.ply - 1, cur.san, cur.note)}</span>${cur.text}`
+    : `<h3>Bắt đầu</h3>Thế cờ ban đầu. Bấm ▶ hoặc phím → để xem từng nước. Mũi tên và ô màu trên bàn cờ minh họa ý đồ của mỗi nước.`;
+
+  // Kế hoạch sau khai cuộc (hiện ở cuối biến)
+  const atEnd = S.ply === S.plies.length && S.plies.length > 0;
+  const line = S.bi < 0 ? S.op.main : S.op.branches[S.bi];
+  $('plan').hidden = !atEnd;
+  if (atEnd) $('plan').innerHTML = `<h3>${S.op.group === 'trap' ? 'Bài học rút ra' : 'Kế hoạch sau khai cuộc'}</h3><ul>${line.plan.map(x => `<li>${x}</li>`).join('')}</ul>`;
+
+  // Nút
+  $('bStart').disabled = $('bPrev').disabled = S.ply === 0;
+  $('bNext').disabled = $('bEnd').disabled = S.ply === S.plies.length;
+  const done = learned.has(S.op.id);
+  $('bLearn').textContent = done ? '✓ Đã học xong (bấm để bỏ đánh dấu)' : '✓ Đánh dấu đã học';
+  $('bLearn').classList.toggle('done', done);
+  $('bSound').textContent = soundOn ? '🔊' : '🔇';
+}
+
+function flip() { flipped = !flipped; render(null); }
+
+/* ===== Sự kiện ===== */
+$('list').addEventListener('click', e => { const b = e.target.closest('.item'); if (b) selectOpening(b.dataset.id); });
+$('search').addEventListener('input', renderList);
+$('moves').addEventListener('click', e => { const b = e.target.closest('.mv'); if (b) goto(+b.dataset.ply); });
+$('branches').addEventListener('click', e => {
+  const b = e.target.closest('.bbtn');
+  if (!b) return;
+  if (b.dataset.back) { const at = S.op.branches[S.bi].at; setBranch(-1, Math.min(S.ply, at)); return; }
+  const bi = +b.dataset.bi, at = bi < 0 ? S.ply : S.op.branches[bi].at;
+  S.ply = at;          // đứng ở điểm rẽ rồi đi nước đầu tiên của nhánh (có hiệu ứng)
+  setBranch(bi, at);
+  goto(at + 1);
+});
+$('bStart').onclick = () => goto(0);
+$('bPrev').onclick = () => goto(S.ply - 1);
+$('bNext').onclick = () => goto(S.ply + 1);
+$('bEnd').onclick = () => goto(S.plies.length);
+$('bFlip').onclick = flip;
+$('bSound').onclick = () => { soundOn = !soundOn; store.set('lcc.sound', soundOn); render(null); if (soundOn) playSound('move'); };
+$('bLearn').onclick = () => {
+  learned.has(S.op.id) ? learned.delete(S.op.id) : learned.add(S.op.id);
+  store.set('lcc.learned', [...learned]);
+  renderList(); render(null);
+};
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.ctrlKey || e.altKey || e.metaKey) return;
+  const k = e.key;
+  if (k === 'ArrowRight') goto(S.ply + 1);
+  else if (k === 'ArrowLeft') goto(S.ply - 1);
+  else if (k === 'Home') goto(0);
+  else if (k === 'End') goto(S.plies.length);
+  else if (k === 'f' || k === 'F') flip();
+  else return;
+  e.preventDefault();
+});
+
+/* ===== Tự kiểm tra khi tải trang ===== */
+(function boot() {
+  const r = selfTest(OPENINGS);
+  if (r.errors.length) {
+    console.error(`❌ Self-test: ${r.errors.length} lỗi`);
+    r.errors.forEach(x => console.error(x));
+    $('errors').textContent = `⚠ Tự kiểm tra phát hiện ${r.errors.length} lỗi dữ liệu:\n` + r.errors.join('\n');
+    $('errors').classList.add('show');
+  } else console.log(`✅ Self-test OK: ${OPENINGS.length} bài, ${r.lines} biến, ${r.moves} nước – 0 lỗi`);
+  if (!OPENINGS.length) { $('oName').textContent = 'Chưa có dữ liệu khai cuộc'; renderBoard(startPos(), null, '', null); return; }
+  selectOpening(store.get('lcc.last', OPENINGS[0].id));
+})();
 </script>
 </body>
 </html>
