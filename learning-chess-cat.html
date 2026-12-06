@@ -2500,7 +2500,7 @@ function render(anim) {
   const atEnd = S.ply === S.plies.length && S.plies.length > 0;
   const line = S.bi < 0 ? S.op.main : S.op.branches[S.bi];
   $('plan').hidden = !atEnd;
-  if (atEnd) $('plan').innerHTML = `<h3>${S.op.group === 'trap' ? 'Lessons learned' : 'Plan after the opening'}</h3><ul>${line.plan.map(x => `<li>${x}</li>`).join('')}</ul>`;
+  if (atEnd) $('plan').innerHTML = `<h3>${S.op.group === 'trap' || /#/.test(S.plies[S.ply - 1].san) ? 'Lessons learned' : 'Plan after the opening'}</h3><ul>${line.plan.map(x => `<li>${x}</li>`).join('')}</ul>`;
 
   // Buttons
   $('bStart').disabled = $('bPrev').disabled = S.ply === 0;
