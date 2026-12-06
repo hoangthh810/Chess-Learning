@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Learning Chess Cat – Học khai cuộc cờ vua</title>
+<title>Learning Chess Cat – See-it-and-get-it chess openings</title>
 <style>
 :root{
   --bg:#302e2b; --panel:#262522; --panel2:#3c3a37; --line:#45423e;
@@ -18,7 +18,7 @@ body{background:var(--bg);color:var(--text);font:15px/1.5 "Segoe UI",system-ui,-
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .app{display:grid;grid-template-columns:280px minmax(0,1fr) 400px;gap:18px;padding:18px;height:100vh}
 
-/* ---------- Cột trái ---------- */
+/* ---------- Left column ---------- */
 .side{background:var(--panel);border-radius:var(--radius);box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden}
 .brand{display:flex;align-items:center;gap:10px;padding:16px 16px 10px}
 .brand svg{width:46px;height:46px;flex:none}
@@ -35,7 +35,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .item .check{color:var(--accent2);font-weight:700}
 .item.active .check{color:#fff}
 
-/* ---------- Cột giữa ---------- */
+/* ---------- Center column ---------- */
 .center{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-width:0}
 .board-wrap{width:min(100%,calc(100vh - 120px));max-width:760px}
 .board{position:relative;width:100%;aspect-ratio:1;border-radius:6px;overflow:hidden;box-shadow:var(--shadow);user-select:none}
@@ -46,7 +46,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #1f1e1c}
 .btn:focus-visible,.item:focus-visible,.mv:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
 
-/* ---------- Cột phải ---------- */
+/* ---------- Right column ---------- */
 .info{background:var(--panel);border-radius:var(--radius);box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden}
 .info-scroll{overflow:auto;padding:16px;flex:1;display:flex;flex-direction:column;gap:14px}
 .title-row h2{margin:0;font-size:21px;line-height:1.25}
@@ -61,6 +61,14 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .mv.cur{background:#5d5b57;color:#fff}
 .mv.branch{color:var(--orange)}
 .explain{font-size:15px;min-height:70px}
+.guide{display:flex;gap:10px;align-items:flex-start}
+.cat{flex:none;width:84px;height:84px;margin-top:4px;transition:transform .25s}
+.cat.bounce{animation:catHop .35s ease-out}
+@keyframes catHop{40%{transform:translateY(-7px) rotate(-4deg)}100%{transform:none}}
+.bubble{position:relative;flex:1}
+.bubble::before{content:"";position:absolute;left:-8px;top:22px;border:8px solid transparent;border-left:0;border-right-color:var(--panel2)}
+.bubble .who small{text-transform:none;letter-spacing:0;color:var(--dim);font-weight:400;font-size:12px}
+.bubble .who{display:block;font-size:12px;font-weight:700;color:var(--orange);margin-bottom:4px;text-transform:uppercase;letter-spacing:.06em}
 .explain .san{font-weight:700;color:var(--accent2);margin-right:6px}
 .branches{display:flex;flex-direction:column;gap:6px}
 .bbtn{background:#2f3d24;border:1px solid var(--accent);color:#e6f3d6;padding:7px 10px;border-radius:7px;text-align:left;font-size:14px}
@@ -73,7 +81,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .errors{display:none;background:#5c1f1b;border:1px solid var(--red);color:#ffd5d1;padding:10px 12px;border-radius:8px;font-size:13px;white-space:pre-wrap;max-height:160px;overflow:auto}
 .errors.show{display:block}
 
-/* ---------- Bàn cờ ---------- */
+/* ---------- Board ---------- */
 .sq{position:absolute;width:12.5%;height:12.5%}
 .sq.l{background:var(--light)} .sq.d{background:var(--dark)}
 .sq .hl{position:absolute;inset:0}
@@ -91,7 +99,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .pc svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 1px rgba(0,0,0,.25))}
 .arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
 
-/* ---------- Màn hình hẹp ---------- */
+/* ---------- Narrow screens ---------- */
 @media (max-width:1100px){
   .app{grid-template-columns:240px minmax(0,1fr);height:auto;min-height:100vh}
   .info{grid-column:1 / -1}
@@ -117,21 +125,21 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
         <path d="M32 43.2 q-2 3 -5 2 M32 43.2 q2 3 5 2" stroke="#ebecd0" stroke-width="1.3" fill="none" stroke-linecap="round"/>
         <path d="M12 38 l9 1 M12 43 l9 -1 M52 38 l-9 1 M52 43 l-9 -1" stroke="#ebecd0" stroke-width="1.1" stroke-linecap="round"/>
       </svg>
-      <h1>Learning Chess Cat<small>Nhìn là hiểu khai cuộc</small></h1>
+      <h1>Learning Chess Cat<small>See it. Get it. Play it.</small></h1>
     </div>
-    <input id="search" class="search" type="search" placeholder="🔍 Tìm khai cuộc..." aria-label="Tìm khai cuộc">
+    <input id="search" class="search" type="search" placeholder="🔍 Search openings..." aria-label="Search openings">
     <nav id="list" class="list"></nav>
   </aside>
 
   <main class="center">
-    <div class="board-wrap"><div id="board" class="board" aria-label="Bàn cờ"></div></div>
+    <div class="board-wrap"><div id="board" class="board" aria-label="Chess board"></div></div>
     <div class="controls">
-      <button class="btn" id="bStart" title="Về đầu (Home)">⏮</button>
-      <button class="btn" id="bPrev" title="Lùi (←)">◀</button>
-      <button class="btn" id="bNext" title="Tiến (→)">▶</button>
-      <button class="btn" id="bEnd" title="Về cuối (End)">⏭</button>
-      <button class="btn" id="bFlip" title="Lật bàn cờ (F)">⇅</button>
-      <button class="btn" id="bSound" title="Bật/tắt âm thanh">🔊</button>
+      <button class="btn" id="bStart" title="Start (Home)">⏮</button>
+      <button class="btn" id="bPrev" title="Back (←)">◀</button>
+      <button class="btn" id="bNext" title="Forward (→)">▶</button>
+      <button class="btn" id="bEnd" title="End (End)">⏭</button>
+      <button class="btn" id="bFlip" title="Flip board (F)">⇅</button>
+      <button class="btn" id="bSound" title="Sound on/off">🔊</button>
     </div>
   </main>
 
@@ -140,17 +148,20 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
       <div id="errors" class="errors" role="alert"></div>
       <div class="title-row"><h2 id="oName"></h2><span id="oEco" class="eco"></span></div>
       <p id="oIntro" class="intro"></p>
-      <div class="box"><h3>Nước đi</h3><div id="moves" class="moves"></div></div>
+      <div class="box"><h3>Moves</h3><div id="moves" class="moves"></div></div>
       <div id="branches" class="branches"></div>
-      <div class="box explain" id="explain" aria-live="polite"></div>
+      <div class="guide">
+        <div id="cat" class="cat" aria-hidden="true"></div>
+        <div class="box explain bubble" id="explain" aria-live="polite"></div>
+      </div>
       <div class="box plan" id="plan" hidden></div>
     </div>
-    <button id="bLearn" class="learn">✓ Đánh dấu đã học</button>
+    <button id="bLearn" class="learn">✓ Mark as learned</button>
   </section>
 </div>
 
 <script id="engine">
-/* ===== Luật cờ: bàn cờ là mảng 64 ô, a1=0 ... h8=63. Quân trắng chữ hoa, đen chữ thường. ===== */
+/* ===== Chess rules: the board is a 64-square array, a1=0 ... h8=63. White pieces uppercase, Black lowercase. ===== */
 const FILES = 'abcdefgh';
 const sqName = i => FILES[i & 7] + ((i >> 3) + 1);
 const sqIdx = s => FILES.indexOf(s[0]) + 8 * (s[1] - 1);
@@ -165,7 +176,7 @@ function startPos() {
   return { b, turn: 'w', castle: 'KQkq', ep: -1 };
 }
 
-// Ô sq có bị phe `by` tấn công không
+// Is square sq attacked by side `by`?
 function attacked(b, sq, by) {
   const f = sq & 7, r = sq >> 3;
   const at = (df, dr) => { const ff = f + df, rr = r + dr; return ff >= 0 && ff < 8 && rr >= 0 && rr < 8 ? b[rr * 8 + ff] : undefined; };
@@ -227,7 +238,7 @@ function pseudoMoves(pos) {
         }
     }
   }
-  // Nhập thành: vua, xe đúng chỗ, đường trống, vua không bị chiếu và không đi qua ô bị kiểm soát
+  // Castling: king and rook in place, path empty, king not in check and not crossing an attacked square
   const opp = turn === 'w' ? 'b' : 'w', base = turn === 'w' ? 0 : 56;
   const K = turn === 'w' ? 'K' : 'k', R = turn === 'w' ? 'R' : 'r', Q = turn === 'w' ? 'Q' : 'q';
   if (b[base + 4] === K && !attacked(b, base + 4, opp)) {
@@ -293,7 +304,7 @@ function toSan(pos, m, legal) {
 
 const cleanSan = s => s.replace(/[+#!?]/g, '').replace(/0/g, 'O');
 
-// Đi một nước SAN; trả về {move, pos, san} hoặc null nếu không hợp lệ
+// Play one SAN move; returns {move, pos, san} or null if illegal
 function playSan(pos, san) {
   const legal = legalMoves(pos), want = cleanSan(san);
   for (const m of legal) {
@@ -303,8 +314,8 @@ function playSan(pos, san) {
   return null;
 }
 
-/* Dựng danh sách nước của một biến: branchIdx = -1 là nhánh chính.
-   Mỗi phần tử: {san, note (? / ?? / ! từ dữ liệu), move, pos (sau nước), text, marks, branch} */
+/* Build the plies of a line: branchIdx = -1 is the main line.
+   Each item: {san, note (?, ??, ! from the data), move, pos (after the move), text, marks, branch} */
 function buildLine(op, branchIdx) {
   const br = branchIdx >= 0 ? op.branches[branchIdx] : null;
   const src = br ? op.main.moves.slice(0, br.at).map(x => [x, false]).concat(br.moves.map(x => [x, true]))
@@ -313,7 +324,7 @@ function buildLine(op, branchIdx) {
   const plies = [];
   for (const [[san, text, marks], isBranch] of src) {
     const r = playSan(pos, san);
-    if (!r) return { plies, error: `nước thứ ${plies.length + 1} "${san}" không hợp lệ` };
+    if (!r) return { plies, error: `ply ${plies.length + 1} "${san}" is illegal` };
     pos = r.pos;
     plies.push({ san: r.san, note: (san.match(/[!?]+$/) || [''])[0], move: r.move, pos, text, marks: marks || '', branch: isBranch });
   }
@@ -327,23 +338,23 @@ function selfTest(openings) {
   let lines = 0, moves = 0;
   const ids = new Set();
   for (const op of openings) {
-    if (ids.has(op.id)) errors.push(`[${op.name}] id trùng: ${op.id}`);
+    if (ids.has(op.id)) errors.push(`[${op.name}] duplicate id: ${op.id}`);
     ids.add(op.id);
     const variants = [-1].concat((op.branches || []).map((_, i) => i));
     for (const bi of variants) {
-      const label = bi < 0 ? 'nhánh chính' : `nhánh "${op.branches[bi].label}"`;
+      const label = bi < 0 ? 'main line' : `branch "${op.branches[bi].label}"`;
       const line = bi < 0 ? op.main : op.branches[bi];
-      if (bi >= 0 && !(line.at >= 0 && line.at <= op.main.moves.length)) { errors.push(`[${op.name}] ${label}: at=${line.at} sai`); continue; }
+      if (bi >= 0 && !(line.at >= 0 && line.at <= op.main.moves.length)) { errors.push(`[${op.name}] ${label}: bad at=${line.at}`); continue; }
       const r = buildLine(op, bi);
       lines++;
       moves += r.plies.length;
       if (r.error) errors.push(`[${op.name}] ${label}: ${r.error}`);
       for (const mv of line.moves) {
-        if (!mv[1]) errors.push(`[${op.name}] ${label}: nước "${mv[0]}" thiếu giải thích`);
+        if (!mv[1]) errors.push(`[${op.name}] ${label}: move "${mv[0]}" has no explanation`);
         for (const tok of (mv[2] || '').split(/\s+/).filter(Boolean))
-          if (!MARK_RE.test(tok)) errors.push(`[${op.name}] ${label}: ký hiệu minh họa sai "${tok}" ở nước ${mv[0]}`);
+          if (!MARK_RE.test(tok)) errors.push(`[${op.name}] ${label}: bad mark "${tok}" on move ${mv[0]}`);
       }
-      if (!line.plan || !line.plan.length) errors.push(`[${op.name}] ${label}: thiếu "kế hoạch sau khai cuộc"`);
+      if (!line.plan || !line.plan.length) errors.push(`[${op.name}] ${label}: missing "plan"`);
     }
   }
   return { errors, lines, moves };
@@ -1051,7 +1062,7 @@ const OPENINGS = [
 </script>
 
 <script id="app">
-/* ===== Quân cờ SVG tự vẽ (viewBox 45x45) ===== */
+/* ===== Hand-drawn SVG pieces (viewBox 45x45) ===== */
 const PIECE_PATHS = {
   p: '<circle cx="22.5" cy="12.5" r="5.6"/><path d="M16.5 19.5h12l-1.6 3h-8.8z"/><path d="M18.3 22.5C18 29 14.5 32 13.5 35h18C30.5 32 27 29 26.7 22.5z"/><rect x="11" y="35" width="23" height="4.2" rx="1.6"/>',
   r: '<path d="M12 8h4.5v3h3.6V8h4.8v3h3.6V8H33v6.2l-2.6 2.6H14.6L12 14.2z"/><path d="M15 16.8h15l1 14.2H14z"/><path d="M12.5 35l1.5-4h17l1.5 4z"/><rect x="10" y="35" width="25" height="4.2" rx="1.6"/><path class="dt" d="M14.6 16.8h15.8M14 31h17" fill="none"/>',
@@ -1068,7 +1079,30 @@ function pieceSvg(p) {
     '</g></svg>';
 }
 
-/* ===== Vẽ bàn cờ ===== */
+/* ===== Coach Cat, the guide (mood: happy | shock | star) ===== */
+function catSvg(mood) {
+  const eyes = {
+    happy: '<path d="M22 37q4-5 8 0M42 37q4-5 8 0" stroke="#2b2a27" stroke-width="2.6" fill="none" stroke-linecap="round"/>',
+    shock: '<circle cx="26" cy="36" r="5.2" fill="#fff"/><circle cx="46" cy="36" r="5.2" fill="#fff"/><circle cx="26" cy="36" r="2.4" fill="#2b2a27"/><circle cx="46" cy="36" r="2.4" fill="#2b2a27"/>',
+    star: '<path d="M26 31l1.6 3.4 3.7.4-2.8 2.5.8 3.6-3.3-1.9-3.3 1.9.8-3.6-2.8-2.5 3.7-.4zM46 31l1.6 3.4 3.7.4-2.8 2.5.8 3.6-3.3-1.9-3.3 1.9.8-3.6-2.8-2.5 3.7-.4z" fill="#ffd23f"/>'
+  }[mood];
+  const mouth = mood === 'shock' ? '<ellipse cx="36" cy="50" rx="3" ry="3.6" fill="#2b2a27"/>'
+    : '<path d="M36 46.5q-2.6 3.6-6 2M36 46.5q2.6 3.6 6 2" stroke="#2b2a27" stroke-width="2" fill="none" stroke-linecap="round"/>';
+  return `<svg viewBox="0 0 72 72">
+    <path d="M58 60q12-4 8-18" stroke="#f0a13b" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M12 60C10 46 11 30 14 16l10 10q12-4 24 0l10-10c3 14 4 30 2 44z" fill="#f0a13b"/>
+    <path d="M16 21l6 6-6 2zM56 21l-6 6 6 2z" fill="#ffd9a8"/>
+    <path d="M30 20l2 5M36 19v5M42 20l-2 5" stroke="#c9741c" stroke-width="2" stroke-linecap="round"/>
+    <ellipse cx="36" cy="48" rx="13" ry="9" fill="#fff3e0"/>
+    ${eyes}
+    <path d="M33.5 43h5l-2.5 2.6z" fill="#e0557a"/>
+    ${mouth}
+    <path d="M8 44l12 2M8 50l12-1M64 44l-12 2M64 50l-12-1" stroke="#7a5a3a" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M14 60h44v6a3 3 0 0 1-3 3H17a3 3 0 0 1-3-3z" fill="#81b64c"/>
+  </svg>`;
+}
+
+/* ===== Board drawing ===== */
 const boardEl = document.getElementById('board');
 const ARROW_COLORS = { g: '#15a34a', o: '#ff9d00', r: '#e0362c', b: '#2f86e0' };
 let flipped = false;
@@ -1076,7 +1110,7 @@ let flipped = false;
 const colRow = sq => { const f = sq & 7, r = sq >> 3; return flipped ? [7 - f, r] : [f, 7 - r]; };
 const pcTransform = sq => { const [c, r] = colRow(sq); return `translate(${c * 100}%,${r * 100}%)`; };
 
-// Phân tích chuỗi minh họa: "e2e4" mũi tên, "d5" ô màu, tiền tố "r:" / "o:" / "b:" / "g:" để đổi màu
+// Parse marks: "e2e4" = arrow, "d5" = highlighted square, prefix "r:" / "o:" / "b:" / "g:" sets the color
 function parseMarks(str) {
   const arrows = [], squares = [];
   for (const tok of (str || '').split(/\s+/).filter(Boolean)) {
@@ -1094,7 +1128,7 @@ function arrowSvg({ from, to, color }) {
   const p0 = [c0 * 100 + 50, r0 * 100 + 50], p1 = [c1 * 100 + 50, r1 * 100 + 50];
   const dc = Math.abs(c1 - c0), dr = Math.abs(r1 - r0);
   const pts = [p0];
-  if ((dc === 1 && dr === 2) || (dc === 2 && dr === 1)) pts.push(dr > dc ? [p0[0], p1[1]] : [p1[0], p0[1]]); // mũi tên chữ L cho Mã
+  if ((dc === 1 && dr === 2) || (dc === 2 && dr === 1)) pts.push(dr > dc ? [p0[0], p1[1]] : [p1[0], p0[1]]); // L-shaped arrow for knight moves
   pts.push(p1);
   const a = pts[pts.length - 2], len = Math.hypot(p1[0] - a[0], p1[1] - a[1]);
   const ux = (p1[0] - a[0]) / len, uy = (p1[1] - a[1]) / len;
@@ -1108,7 +1142,7 @@ function arrowSvg({ from, to, color }) {
     `<polygon fill="${col}" points="${tip.join(',')} ${base[0] - uy * HW},${base[1] + ux * HW} ${base[0] + uy * HW},${base[1] - ux * HW}"/></g>`;
 }
 
-/* render(pos, lastMove, marksStr, anim): anim = {from,to,castle?} để trượt quân (đi tới) hoặc {back:true,...} (lùi) */
+/* render(pos, lastMove, marksStr, anim): anim = {from,to,castle?} slides a piece forward, {back:true,...} slides it back */
 function renderBoard(pos, lastMove, marksStr, anim) {
   const { arrows, squares } = parseMarks(marksStr);
   const checkSq = inCheck(pos) ? kingSq(pos, pos.turn) : -1;
@@ -1129,7 +1163,7 @@ function renderBoard(pos, lastMove, marksStr, anim) {
   boardEl.innerHTML = html;
 
   if (!anim) return;
-  // Trượt quân: đặt quân ở ô xuất phát rồi chuyển tới ô đích trong 200ms
+  // Slide: put the piece on its start square, then transition to the target in 200ms
   const slides = [[anim.from, anim.to]];
   if (anim.castle) {
     const base = anim.from & 56;
@@ -1140,19 +1174,19 @@ function renderBoard(pos, lastMove, marksStr, anim) {
     const el = boardEl.querySelector(`.pc[data-sq="${b}"]`);
     if (!el) continue;
     el.style.transform = pcTransform(a);
-    el.getBoundingClientRect(); // ép trình duyệt vẽ vị trí đầu trước khi chuyển động
+    el.getBoundingClientRect(); // force layout so the transition starts from the old square
     el.classList.add('anim');
     el.style.transform = pcTransform(b);
   }
 }
 
-/* ===== Lưu trữ (localStorage có thể bị chặn khi mở file trực tiếp → bọc try/catch) ===== */
+/* ===== Storage (localStorage may be blocked for file:// pages, so everything is wrapped in try/catch) ===== */
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* bỏ qua */ } }
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignore */ } }
 };
 
-/* ===== Âm thanh tạo bằng Web Audio API ===== */
+/* ===== Sounds synthesized with the Web Audio API ===== */
 let actx = null, soundOn = store.get('lcc.sound', true);
 function noise(t, dur, freq, vol) {
   const len = Math.floor(actx.sampleRate * dur), buf = actx.createBuffer(1, len, actx.sampleRate), d = buf.getChannelData(0);
@@ -1179,13 +1213,13 @@ function playSound(kind) {
     else if (kind === 'castle') { noise(t, 0.05, 1700, 1.1); noise(t + 0.1, 0.05, 1300, 1.1); }
     else if (kind === 'check') { noise(t, 0.05, 1700, 1); tone(t + 0.04, 880, 0.13, 0.22); tone(t + 0.16, 660, 0.18, 0.22); }
     else noise(t, 0.05, 1800, 1.1);
-  } catch (e) { /* trình duyệt không hỗ trợ âm thanh */ }
+  } catch (e) { /* no audio support */ }
 }
 const soundKind = p => /[+#]/.test(p.san) ? 'check' : p.move.castle ? 'castle' : p.move.captured ? 'capture' : 'move';
 
-/* ===== Trạng thái & giao diện ===== */
+/* ===== State & UI ===== */
 const $ = id => document.getElementById(id);
-const GROUPS = [['white', 'Cầm Trắng'], ['e4', 'Đen đáp 1.e4'], ['d4', 'Đen đáp 1.d4'], ['trap', 'Bẫy khai cuộc']];
+const GROUPS = [['white', 'Play as White'], ['e4', 'Black vs 1.e4'], ['d4', 'Black vs 1.d4'], ['trap', 'Opening Traps']];
 const S = { op: null, bi: -1, plies: [], mainPlies: [], ply: 0 };
 const learned = new Set(store.get('lcc.learned', []));
 const moveLabel = (i, san, note) => `${Math.floor(i / 2) + 1}.${i % 2 ? '..' : ''} ${san}${note || ''}`;
@@ -1198,15 +1232,15 @@ function renderList() {
     if (!items.length) continue;
     html += `<div class="group-title">${title}</div>`;
     for (const o of items)
-      html += `<button class="item${S.op === o ? ' active' : ''}" data-id="${o.id}"><span class="name">${o.name}</span>${learned.has(o.id) ? '<span class="check" title="Đã học">✓</span>' : ''}</button>`;
+      html += `<button class="item${S.op === o ? ' active' : ''}" data-id="${o.id}"><span class="name">${o.name}</span>${learned.has(o.id) ? '<span class="check" title="Learned">✓</span>' : ''}</button>`;
   }
-  $('list').innerHTML = html || '<div class="group-title">Không tìm thấy</div>';
+  $('list').innerHTML = html || '<div class="group-title">Nothing found</div>';
 }
 
 function selectOpening(id) {
   S.op = OPENINGS.find(o => o.id === id) || OPENINGS[0];
   store.set('lcc.last', S.op.id);
-  flipped = S.op.side === 'b';   // học khai cuộc của Đen → lật bàn về phía Đen
+  flipped = S.op.side === 'b';   // Black openings: show the board from Black's side
   S.mainPlies = buildLine(S.op, -1).plies;
   $('oName').textContent = S.op.name;
   $('oEco').textContent = 'ECO ' + S.op.eco;
@@ -1236,12 +1270,12 @@ function render(anim) {
   const cur = S.plies[S.ply - 1];
   renderBoard(cur ? cur.pos : startPos(), cur && cur.move, cur ? cur.marks : '', anim);
 
-  // Danh sách nước đi
+  // Move list
   const forks = new Set((S.op.branches || []).map(b => b.at));
   let mv = '';
   S.plies.forEach((p, i) => {
     if (i % 2 === 0) mv += `<span class="no">${i / 2 + 1}.</span>`;
-    mv += `<button class="mv${i === S.ply - 1 ? ' cur' : ''}${p.branch ? ' branch' : ''}" data-ply="${i + 1}">${p.san}${p.note}${S.bi < 0 && forks.has(i + 1) ? ' <small title="Có nhánh rẽ sau nước này">⑂</small>' : ''}</button>`;
+    mv += `<button class="mv${i === S.ply - 1 ? ' cur' : ''}${p.branch ? ' branch' : ''}" data-ply="${i + 1}">${p.san}${p.note}${S.bi < 0 && forks.has(i + 1) ? ' <small title="A branch starts after this move">⑂</small>' : ''}</button>`;
   });
   if (S.plies.length % 2) mv += '<span></span>';
   $('moves').innerHTML = mv;
@@ -1251,47 +1285,51 @@ function render(anim) {
     else if (curBtn.offsetTop + curBtn.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = curBtn.offsetTop + curBtn.offsetHeight - box.clientHeight;
   }
 
-  // Nhánh rẽ
+  // Branches
   const brs = (S.op.branches || []).map((b, i) => ({ b, i }));
   const here = brs.filter(x => x.b.at === S.ply);
   let bh = '';
   if (here.length) {
     const mainNext = S.mainPlies[S.ply];
-    bh += '<div class="box"><h3>Tại đây có nhiều phương án</h3><div class="branches">';
-    if (mainNext) bh += `<button class="bbtn main" data-bi="-1">▶ Nhánh chính: ${moveLabel(S.ply, mainNext.san, mainNext.note)}</button>`;
+    bh += '<div class="box"><h3>Choose a path</h3><div class="branches">';
+    if (mainNext) bh += `<button class="bbtn main" data-bi="-1">▶ Main line: ${moveLabel(S.ply, mainNext.san, mainNext.note)}</button>`;
     for (const { b, i } of here) bh += `<button class="bbtn" data-bi="${i}">⑂ ${b.label}</button>`;
     bh += '</div></div>';
   } else if (brs.length && S.bi < 0) {
-    bh += '<div class="box"><h3>Các nhánh rẽ trong bài</h3><div class="branches">';
+    bh += '<div class="box"><h3>Branches in this lesson</h3><div class="branches">';
     for (const { b, i } of brs) bh += `<button class="bbtn" data-bi="${i}">⑂ ${b.label}</button>`;
     bh += '</div></div>';
   }
-  if (S.bi >= 0) bh += `<button class="bbtn main" data-back="1">↩ Quay lại nhánh chính</button>`;
+  if (S.bi >= 0) bh += `<button class="bbtn main" data-back="1">↩ Back to main line</button>`;
   $('branches').innerHTML = bh;
 
-  // Giải thích
+  // Coach Cat explains the current move
+  const mood = !cur ? 'happy' : /\?/.test(cur.note) ? 'shock' : /!/.test(cur.note) || /#/.test(cur.san) ? 'star' : 'happy';
+  $('cat').innerHTML = catSvg(mood);
+  if (anim) { $('cat').classList.remove('bounce'); void $('cat').offsetWidth; $('cat').classList.add('bounce'); }
+  const who = 'Coach Cat says' + (cur && S.bi >= 0 && cur.branch ? ` <small>· ${S.op.branches[S.bi].label}</small>` : '');
   $('explain').innerHTML = cur
-    ? `<h3>${S.bi >= 0 && cur.branch ? 'Nhánh: ' + S.op.branches[S.bi].label : 'Giải thích'}</h3><span class="san">${moveLabel(S.ply - 1, cur.san, cur.note)}</span>${cur.text}`
-    : `<h3>Bắt đầu</h3>Thế cờ ban đầu. Bấm ▶ hoặc phím → để xem từng nước. Mũi tên và ô màu trên bàn cờ minh họa ý đồ của mỗi nước.`;
+    ? `<span class="who">🐾 ${who}</span><span class="san">${moveLabel(S.ply - 1, cur.san, cur.note)}</span>${cur.text}`
+    : `<span class="who">🐾 Coach Cat says</span>Meow! I'm Coach Cat. Press ▶ or the → key and I'll explain every move. Watch the arrows and colored squares – they show the idea behind each move.`;
 
-  // Kế hoạch sau khai cuộc (hiện ở cuối biến)
+  // After-the-opening plan (shown at the end of a line)
   const atEnd = S.ply === S.plies.length && S.plies.length > 0;
   const line = S.bi < 0 ? S.op.main : S.op.branches[S.bi];
   $('plan').hidden = !atEnd;
-  if (atEnd) $('plan').innerHTML = `<h3>${S.op.group === 'trap' ? 'Bài học rút ra' : 'Kế hoạch sau khai cuộc'}</h3><ul>${line.plan.map(x => `<li>${x}</li>`).join('')}</ul>`;
+  if (atEnd) $('plan').innerHTML = `<h3>${S.op.group === 'trap' ? 'Lessons learned' : 'Plan after the opening'}</h3><ul>${line.plan.map(x => `<li>${x}</li>`).join('')}</ul>`;
 
-  // Nút
+  // Buttons
   $('bStart').disabled = $('bPrev').disabled = S.ply === 0;
   $('bNext').disabled = $('bEnd').disabled = S.ply === S.plies.length;
   const done = learned.has(S.op.id);
-  $('bLearn').textContent = done ? '✓ Đã học xong (bấm để bỏ đánh dấu)' : '✓ Đánh dấu đã học';
+  $('bLearn').textContent = done ? '✓ Learned (click to unmark)' : '✓ Mark as learned';
   $('bLearn').classList.toggle('done', done);
   $('bSound').textContent = soundOn ? '🔊' : '🔇';
 }
 
 function flip() { flipped = !flipped; render(null); }
 
-/* ===== Sự kiện ===== */
+/* ===== Events ===== */
 $('list').addEventListener('click', e => { const b = e.target.closest('.item'); if (b) selectOpening(b.dataset.id); });
 $('search').addEventListener('input', renderList);
 $('moves').addEventListener('click', e => { const b = e.target.closest('.mv'); if (b) goto(+b.dataset.ply); });
@@ -1300,7 +1338,7 @@ $('branches').addEventListener('click', e => {
   if (!b) return;
   if (b.dataset.back) { const at = S.op.branches[S.bi].at; setBranch(-1, Math.min(S.ply, at)); return; }
   const bi = +b.dataset.bi, at = bi < 0 ? S.ply : S.op.branches[bi].at;
-  S.ply = at;          // đứng ở điểm rẽ rồi đi nước đầu tiên của nhánh (có hiệu ứng)
+  S.ply = at;          // stand on the branch point, then play the branch's first move (animated)
   setBranch(bi, at);
   goto(at + 1);
 });
@@ -1327,16 +1365,16 @@ document.addEventListener('keydown', e => {
   e.preventDefault();
 });
 
-/* ===== Tự kiểm tra khi tải trang ===== */
+/* ===== Self-test on page load ===== */
 (function boot() {
   const r = selfTest(OPENINGS);
   if (r.errors.length) {
-    console.error(`❌ Self-test: ${r.errors.length} lỗi`);
+    console.error(`❌ Self-test: ${r.errors.length} error(s)`);
     r.errors.forEach(x => console.error(x));
-    $('errors').textContent = `⚠ Tự kiểm tra phát hiện ${r.errors.length} lỗi dữ liệu:\n` + r.errors.join('\n');
+    $('errors').textContent = `⚠ Self-test found ${r.errors.length} data error(s):\n` + r.errors.join('\n');
     $('errors').classList.add('show');
-  } else console.log(`✅ Self-test OK: ${OPENINGS.length} bài, ${r.lines} biến, ${r.moves} nước – 0 lỗi`);
-  if (!OPENINGS.length) { $('oName').textContent = 'Chưa có dữ liệu khai cuộc'; renderBoard(startPos(), null, '', null); return; }
+  } else console.log(`✅ Self-test OK: ${OPENINGS.length} lessons, ${r.lines} lines, ${r.moves} moves – 0 errors`);
+  if (!OPENINGS.length) { $('oName').textContent = 'No opening data yet'; renderBoard(startPos(), null, '', null); return; }
   selectOpening(store.get('lcc.last', OPENINGS[0].id));
 })();
 </script>
