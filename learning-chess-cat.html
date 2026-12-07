@@ -1219,6 +1219,334 @@ const OPENINGS = [
     }
   ]
 },
+{
+  id: 'english', group: 'white', side: 'w',
+  name: 'English Opening', eco: 'A10–A39',
+  intro: "<b>Who is it for:</b> White players who like calm, positional chess and fewer forcing lines. <b>Main idea:</b> start with <b>1.c4</b>, put the bishop on g2 to rule the long diagonal, castle early, then grab queenside space with <b>a3 and b4</b>. It is like a Sicilian with an extra move for White.",
+  main: {
+    moves: [
+      ['c4', 'The English! The c-pawn controls d5 from the side instead of standing in the center.', 'c2c4 d5'],
+      ['e5', 'Black takes the center with a pawn – the most popular reply.', 'e7e5'],
+      ['Nc3', 'Develop and fight for d5 a second time.', 'b1c3 d5'],
+      ['Nf6', 'Black develops and also eyes d5.', 'g8f6'],
+      ['Nf3', 'Develop and attack the e5 pawn.', 'g1f3 o:f3e5'],
+      ['Nc6', 'Black defends e5.', 'b8c6 c6e5'],
+      ['g3', 'Prepare Bg2: the bishop will aim down the long diagonal at b7 and d5.', 'g2g3 b:f1g2'],
+      ['d5', 'Black grabs the center while White is busy on the kingside.', 'e5 d7d5'],
+      ['cxd5', 'Trade a side pawn for a center pawn – always a good deal.', 'c4d5'],
+      ['Nxd5', 'Black recaptures; the knight sits in the center.', 'f6d5'],
+      ['Bg2', 'The bishop now attacks the d5 knight and looks all the way to b7.', 'f1g2 o:g2d5 b:g2b7'],
+      ['Nb6', 'The knight steps away from the bishop.', 'd5b6'],
+      ['O-O', 'King to safety first.', 'e1g1'],
+      ['Be7', 'Black prepares to castle.', 'f8e7'],
+      ['d3', 'A small, solid center: keeps e4 covered and opens the c1 bishop.', 'd2d3 e4'],
+      ['O-O', 'Black castles too.', 'e8g8'],
+      ['a3', 'Prepare b4: White will gain space on the queenside.', 'a2a3 o:b2b4'],
+      ['Be6', 'Black develops and covers d5 and c4.', 'c8e6'],
+      ['b4', 'The queenside push. Next b5 can kick the c6 knight away from e5.', 'b2b4 o:b4b5 o:b5c6'],
+      ['f6', 'Black protects e5 with a pawn.', 'f7f6 f6e5'],
+      ['Bb2', 'The bishop joins the long diagonal as well. Rb1 and b5 come next.', 'c1b2 b:b2e5']
+    ],
+    plan: [
+      'Push <b>b5</b> to kick the c6 knight, then use the b- and c-files with Rb1 and Rc1.',
+      'Keep the g2 bishop – it is your best piece on the long diagonal.',
+      'A knight on <b>e4 or c5</b> is a great outpost later.',
+      'Play on the queenside; do not open the center without a reason.'
+    ]
+  },
+  branches: [
+    {
+      label: 'Black copies: 1...c5 (Symmetrical English)', at: 1,
+      moves: [
+        ['c5', 'Black mirrors White.', 'c7c5'],
+        ['Nc3', 'Develop toward the center.', 'b1c3 d5'],
+        ['Nc6', 'Black develops too.', 'b8c6'],
+        ['g3', 'Prepare the fianchetto.', 'g2g3'],
+        ['g6', 'Black does the same.', 'g7g6'],
+        ['Bg2', 'The bishop rules the long diagonal.', 'f1g2 b:g2b7'],
+        ['Bg7', 'Black mirrors again.', 'f8g7'],
+        ['Nf3', 'Develop and prepare to castle.', 'g1f3'],
+        ['Nf6', 'Black develops.', 'g8f6'],
+        ['O-O', 'Castle.', 'e1g1'],
+        ['O-O', 'Black castles.', 'e8g8'],
+        ['d4', 'Break the symmetry: open the center while you are ahead in time.', 'd2d4 o:d4c5'],
+        ['cxd4', 'Black trades.', 'c5d4'],
+        ['Nxd4', 'Recapture with the knight.', 'f3d4'],
+        ['Nxd4', 'Black trades knights.', 'c6d4'],
+        ['Qxd4', 'The queen recaptures and stands in the center.', 'd1d4'],
+        ['d6', 'Black closes the long diagonal to the queen.', 'd7d6'],
+        ['Qd3', 'The queen steps off the g7 bishop\'s diagonal. White has more space.', 'd4d3 r:g7d4']
+      ],
+      plan: [
+        'Use the open d-file and the c4 pawn for queenside space (b3, Bb2, Rac1).',
+        'Watch the g7 bishop: keep your queen and rook off its diagonal.',
+        'A knight on d5 is a dream square.'
+      ]
+    },
+    {
+      label: 'Black plays 2...Nc6 and ...g6 (Closed English)', at: 3,
+      moves: [
+        ['Nc6', 'Black develops the other knight first.', 'b8c6'],
+        ['g3', 'Prepare Bg2.', 'g2g3'],
+        ['g6', 'Black fianchettoes too.', 'g7g6'],
+        ['Bg2', 'The bishop on the long diagonal.', 'f1g2 b:g2b7'],
+        ['Bg7', 'Black mirrors.', 'f8g7'],
+        ['d3', 'Keep the center closed and solid.', 'd2d3'],
+        ['d6', 'Black does the same.', 'd7d6'],
+        ['Rb1', 'Prepare b4–b5: in closed positions White attacks on the queenside.', 'a1b1 o:b2b4'],
+        ['f5', 'Black will attack on the kingside – the usual race.', 'f7f5'],
+        ['b4', 'The queenside push begins.', 'b2b4 o:b4b5'],
+        ['Nf6', 'Black develops.', 'g8f6'],
+        ['b5', 'Kick the c6 knight away from the center.', 'b4b5 o:b5c6'],
+        ['Ne7', 'The knight goes to the kingside.', 'c6e7'],
+        ['Nf3', 'Develop and stop ...e4 pushes for now.', 'g1f3'],
+        ['O-O', 'Black castles.', 'e8g8'],
+        ['O-O', 'White castles. Your plan: a4–a5 and Ba3, opening lines on the queenside.', 'e1g1']
+      ],
+      plan: [
+        'Push <b>a4–a5</b> and open the b-file for the rook.',
+        'Ba3 or Qb3 put more pressure on Black\'s queenside.',
+        'If Black pushes ...e4, play dxe4 or Nd2 – do not let the pawn reach your king.'
+      ]
+    }
+  ]
+},
+{
+  id: 'four-knights', group: 'white', side: 'w',
+  name: 'Four Knights Game (Scotch)', eco: 'C46–C49',
+  intro: "<b>Who is it for:</b> White players who want simple, healthy development. <b>Main idea:</b> bring both knights out first, then open the center with <b>4.d4</b>. White gets quick development, an open game and easy targets like Black's doubled c-pawns.",
+  main: {
+    moves: [
+      ['e4', 'Take the center.', 'e2e4 d5 f5'],
+      ['e5', 'Black does the same.', 'e7e5'],
+      ['Nf3', 'Develop and attack e5.', 'g1f3 o:f3e5'],
+      ['Nc6', 'Black defends.', 'b8c6 c6e5'],
+      ['Nc3', 'Develop the second knight and protect e4.', 'b1c3 c3e4'],
+      ['Nf6', 'Black does the same – all four knights are out.', 'g8f6 o:f6e4'],
+      ['d4', 'The Scotch Four Knights: open the center right away.', 'd2d4 o:d4e5'],
+      ['exd4', 'Black takes.', 'e5d4'],
+      ['Nxd4', 'The knight recaptures and stands in the middle.', 'f3d4'],
+      ['Bb4', 'Black pins the c3 knight to the king and eyes e4.', 'f8b4 r:b4e1 o:f6e4'],
+      ['Nxc6', 'Trade first, so Black has to take back with a pawn.', 'd4c6'],
+      ['bxc6', 'Black\'s c-pawns are now doubled – a long-term weakness.', 'b7c6 r:c6 r:c7'],
+      ['Bd3', 'Develop and protect e4.', 'f1d3 d3e4'],
+      ['d5', 'Black hits e4 and opens the c8 bishop.', 'd7d5 o:d5e4'],
+      ['exd5', 'Trade in the center.', 'e4d5'],
+      ['cxd5', 'Black recaptures.', 'c6d5'],
+      ['O-O', 'King to safety – the c3 knight is no longer pinned.', 'e1g1'],
+      ['O-O', 'Black castles.', 'e8g8'],
+      ['Bg5', 'Pin the f6 knight to the queen.', 'c1g5 r:g5d8'],
+      ['c6', 'Black supports d5.', 'c7c6 d5'],
+      ['Qf3', 'More pressure on f6, and the queen eyes the kingside.', 'd1f3 o:f3f6'],
+      ['Be7', 'Black breaks the pin.', 'b4e7'],
+      ['Rae1', 'The rook takes the open e-file. White is comfortable.', 'a1e1 b:e1e7']
+    ],
+    plan: [
+      'Put pressure on the <b>c6 and d5 pawns</b>: Na4, Qd3 or c4 breaks.',
+      'Use the e-file with both rooks.',
+      'If the f6 knight goes, h7 becomes a target for Bd3 and the queen.'
+    ]
+  },
+  branches: [
+    {
+      label: 'Black plays 3...Bc5? – the fork trick', at: 5,
+      moves: [
+        ['Bc5?', 'A natural-looking move, but it allows a trick.', 'f8c5'],
+        ['Nxe5!', 'Take the pawn! If ...Nxe5, then d4 forks the bishop and the knight.', 'f3e5 o:d2d4'],
+        ['Nxe5', 'Black takes back.', 'c6e5'],
+        ['d4', 'The fork: one pawn attacks two pieces.', 'd2d4 r:d4c5 r:d4e5'],
+        ['Bd6', 'Black saves the bishop and protects the knight.', 'c5d6'],
+        ['dxe5', 'Win the piece back.', 'd4e5'],
+        ['Bxe5', 'Black recaptures.', 'd6e5'],
+        ['Bd3', 'Develop. White has the bishop pair and the center.', 'f1d3'],
+        ['d6', 'Black develops.', 'd7d6'],
+        ['O-O', 'Castle.', 'e1g1'],
+        ['Nf6', 'Black develops.', 'g8f6'],
+        ['f4', 'Kick the bishop and grab space. White is better.', 'f2f4 o:f4e5']
+      ],
+      plan: [
+        'Push <b>e5</b> or <b>f5</b> to gain space with tempo.',
+        'Your two bishops love open positions – open lines.',
+        'Remember the trick: Nxe5 and d4 forks a bishop on c5 and a knight on e5.'
+      ]
+    },
+    {
+      label: 'Black plays 5...Bc5 instead of ...Bb4', at: 9,
+      moves: [
+        ['Bc5', 'Black develops and eyes d4 and f2.', 'f8c5 o:c5d4'],
+        ['Nxc6', 'Trade first so Black recaptures with a pawn.', 'd4c6'],
+        ['bxc6', 'Doubled c-pawns again.', 'b7c6'],
+        ['Bd3', 'Develop and protect e4.', 'f1d3 d3e4'],
+        ['d6', 'Black keeps the center closed.', 'd7d6'],
+        ['O-O', 'Castle.', 'e1g1'],
+        ['O-O', 'Black castles.', 'e8g8'],
+        ['h3', 'Stop ...Ng4 and ...Bg4. Next: Qf3, Bg5 or Na4 to trade Black\'s good bishop.', 'h2h3 r:g4 o:c3a4']
+      ],
+      plan: [
+        'Na4 trades the c5 bishop – then Black\'s pawns are just weak.',
+        'f4–f5 or e5 attacks on the kingside.',
+        'Keep your pieces active and aim at the c6 pawn.'
+      ]
+    }
+  ]
+},
+{
+  id: 'evans-gambit', group: 'white', side: 'w',
+  name: 'Evans Gambit', eco: 'C51–C52',
+  intro: "<b>Who is it for:</b> attacking White players who love the Italian. <b>Main idea:</b> after 3...Bc5, give a pawn with <b>4.b4!</b> to gain time: c3 and d4 build a big center, the c4 bishop and the queen aim at <b>f7</b>, and White develops faster.",
+  main: {
+    moves: [
+      ['e4', 'Take the center.', 'e2e4'],
+      ['e5', 'Black does the same.', 'e7e5'],
+      ['Nf3', 'Develop and attack e5.', 'g1f3 o:f3e5'],
+      ['Nc6', 'Black defends.', 'b8c6'],
+      ['Bc4', 'The Italian bishop aims at f7.', 'f1c4 r:c4f7'],
+      ['Bc5', 'Black develops the same way.', 'f8c5 o:c5f2'],
+      ['b4!', 'The Evans Gambit! Offer a pawn to win time for c3 and d4.', 'b2b4 o:b4c5'],
+      ['Bxb4', 'Black takes the pawn.', 'c5b4'],
+      ['c3', 'Kick the bishop and prepare d4 – with tempo.', 'c2c3 o:c3b4 o:d2d4'],
+      ['Ba5', 'The bishop keeps an eye on c3 from a5.', 'b4a5 b:a5c3'],
+      ['d4', 'The big center. Now the c1 bishop is free too.', 'd2d4 o:d4e5'],
+      ['d6', 'Black holds e5 (the Lasker Defense idea).', 'd7d6 d6e5'],
+      ['Qb3', 'Two pieces now hit f7 – Black must be careful.', 'd1b3 r:b3f7 r:c4f7'],
+      ['Qd7', 'Black protects f7 with the queen.', 'd8d7 d7f7'],
+      ['dxe5', 'Open the center.', 'd4e5'],
+      ['Bb6', 'The bishop moves away so ...dxe5 is possible.', 'a5b6'],
+      ['Nbd2', 'Develop and stand ready for c4.', 'b1d2'],
+      ['Na5', 'Black hits the queen and the c4 bishop.', 'c6a5 o:a5b3 o:a5c4'],
+      ['Qc2', 'The queen stays safe and still covers e4.', 'b3c2'],
+      ['Nxc4', 'Black takes the bishop.', 'a5c4'],
+      ['Nxc4', 'Recapture. White has quick development for the pawn.', 'd2c4']
+    ],
+    plan: [
+      'Castle, then <b>Rd1</b> and <b>Ba3</b>: every piece aims at the center and Black\'s king.',
+      'Open lines – the extra pawn does not matter if Black never castles safely.',
+      'Watch the b6 bishop: it eyes f2.'
+    ]
+  },
+  branches: [
+    {
+      label: 'Black declines: 4...Bb6', at: 7,
+      moves: [
+        ['Bb6', 'Black says no thanks and keeps the bishop on its diagonal.', 'c5b6'],
+        ['a4', 'Threaten a5 to trap the bishop.', 'a2a4 o:a4a5'],
+        ['a6', 'Black makes room for the bishop.', 'a7a6 a6'],
+        ['Nc3', 'Develop.', 'b1c3'],
+        ['Nf6', 'Black develops.', 'g8f6'],
+        ['Nd5', 'The knight jumps to d5, hitting b6 and f6.', 'c3d5 o:d5b6 o:d5f6'],
+        ['Nxd5', 'Black trades.', 'f6d5'],
+        ['exd5', 'Recapture and attack the c6 knight.', 'e4d5 o:d5c6'],
+        ['Nd4', 'The knight jumps forward.', 'c6d4'],
+        ['a5', 'Kick the bishop.', 'a4a5 o:a5b6'],
+        ['Ba7', 'The bishop retreats.', 'b6a7'],
+        ['d6!', 'Break open Black\'s position before Black can castle.', 'd5d6 o:d6c7']
+      ],
+      plan: [
+        'Castle and use your extra space; Nxd4 opens lines for your pieces.',
+        'Black\'s king is still in the center – keep it there.',
+        'The b4 pawn already won space on the queenside.'
+      ]
+    },
+    {
+      label: 'Black retreats 5...Be7', at: 9,
+      moves: [
+        ['Be7', 'The safest retreat.', 'b4e7'],
+        ['d4', 'Build the center.', 'd2d4 o:d4e5'],
+        ['Na5', 'Black hits the c4 bishop.', 'c6a5 o:a5c4'],
+        ['Be2', 'Keep the bishop.', 'c4e2'],
+        ['exd4', 'Black takes.', 'e5d4'],
+        ['Qxd4', 'The queen recaptures and eyes g7.', 'd1d4 o:d4g7'],
+        ['Nf6', 'Black develops and defends g7.', 'g8f6'],
+        ['e5', 'Kick the knight.', 'e4e5 o:e5f6'],
+        ['Nc6', 'Black hits the queen.', 'a5c6 o:c6d4'],
+        ['Qh4', 'The queen moves to the kingside.', 'd4h4'],
+        ['Nd5', 'The knight finds d5.', 'f6d5'],
+        ['Qg3', 'Hit g7. White has a strong attack.', 'h4g3 r:g3g7']
+      ],
+      plan: [
+        'Castle, Rd1 and c4 to kick the d5 knight.',
+        'Your queen on g3 keeps Black from castling easily.',
+        'Bring the c1 bishop to h6 or a3.'
+      ]
+    }
+  ]
+},
+{
+  id: 'kings-gambit', group: 'white', side: 'w',
+  name: "King's Gambit", eco: 'C30–C39',
+  intro: "<b>Who is it for:</b> brave attackers. <b>Main idea:</b> after 1.e4 e5, play <b>2.f4</b> and offer a pawn to blow open the f-file. If Black takes, White builds a big center with <b>d4</b> and attacks the f7 square. Objectively risky – but at club level it scores very well.",
+  main: {
+    moves: [
+      ['e4', 'Take the center.', 'e2e4'],
+      ['e5', 'Black does the same.', 'e7e5'],
+      ['f4', "The King's Gambit! Offer the f-pawn to pull Black's e-pawn away from the center.", 'f2f4 o:f4e5'],
+      ['exf4', 'Black accepts.', 'e5f4'],
+      ['Nf3', 'Develop and stop ...Qh4+.', 'g1f3 r:h4'],
+      ['g5', 'Black protects the extra pawn.', 'g7g5 g5f4'],
+      ['h4', 'Hit the g5 pawn right away.', 'h2h4 o:h4g5'],
+      ['g4', 'Black pushes and attacks the f3 knight.', 'g5g4 o:g4f3'],
+      ['Ne5', 'The Kieseritzky: the knight jumps forward and eyes f7 and g4.', 'f3e5 o:e5g4 r:e5f7'],
+      ['d6', 'Black kicks the knight.', 'd7d6 o:d6e5'],
+      ['Nxg4', 'Win a pawn back.', 'e5g4'],
+      ['Nf6', 'Black attacks the knight.', 'g8f6 o:f6g4'],
+      ['Nxf6+', 'Trade knights with check.', 'g4f6'],
+      ['Qxf6', 'Black recaptures.', 'd8f6'],
+      ['Nc3', 'Develop and protect e4.', 'b1c3 c3e4'],
+      ['Nc6', 'Black develops.', 'b8c6'],
+      ['Nd5', 'The knight jumps in and hits the queen and c7.', 'c3d5 o:d5f6 o:d5c7'],
+      ['Qg7', 'The queen moves away. White has a lead in development and Black\'s king is airy.', 'f6g7']
+    ],
+    plan: [
+      'Win back the f4 pawn with <b>d3 and Bxf4</b> – then your pieces fly out.',
+      'Castle queenside or keep the king in the center; the h-file is half open for your rook.',
+      'Target <b>f7 and c7</b> with your pieces.'
+    ]
+  },
+  branches: [
+    {
+      label: "Black declines: 2...Bc5 (King's Gambit Declined)", at: 3,
+      moves: [
+        ['Bc5', 'Black declines and aims at g1 – White cannot castle quickly.', 'f8c5 r:c5g1'],
+        ['Nf3', 'Develop. (Never fxe5?? – then ...Qh4+ is a disaster.)', 'g1f3 r:h4'],
+        ['d6', 'Black supports e5.', 'd7d6'],
+        ['c3', 'Prepare d4 to kick the bishop off its diagonal.', 'c2c3 o:d2d4'],
+        ['Nf6', 'Black develops and hits e4.', 'g8f6 o:f6e4'],
+        ['d4', 'Take the center.', 'd2d4 o:d4c5'],
+        ['exd4', 'Black takes.', 'e5d4'],
+        ['cxd4', 'Recapture. White has a big pawn center.', 'c3d4 d4 e4 f4'],
+        ['Bb6', 'The bishop stays on the a7–g1 diagonal.', 'c5b6'],
+        ['Nc3', 'Develop and protect e4.', 'b1c3'],
+        ['O-O', 'Black castles.', 'e8g8'],
+        ['e5', 'Kick the knight and grab space.', 'e4e5 o:e5f6']
+      ],
+      plan: [
+        'Push your center forward (e5, f5) to cramp Black.',
+        'Develop with Bd3 and castle after the g1–a7 diagonal is safe.',
+        'Watch out for ...Bxd4 tricks.'
+      ]
+    },
+    {
+      label: 'Black hits back: 3...d5 (Modern Defense)', at: 5,
+      moves: [
+        ['d5', 'Black returns the pawn to free the pieces.', 'd7d5 o:d5e4'],
+        ['exd5', 'Take it.', 'e4d5'],
+        ['Nf6', 'Black develops and attacks d5.', 'g8f6 o:f6d5'],
+        ['Nc3', 'Develop and protect d5.', 'b1c3 c3d5'],
+        ['Nxd5', 'Black takes.', 'f6d5'],
+        ['Nxd5', 'Trade knights.', 'c3d5'],
+        ['Qxd5', 'Black recaptures with the queen.', 'd8d5'],
+        ['d4', 'Take the center and open the c1 bishop.', 'd2d4 b:c1f4'],
+        ['Be7', 'Black develops.', 'f8e7'],
+        ['Bd3', 'Develop and prepare to castle; Bxf4 comes next.', 'f1d3 o:c1f4']
+      ],
+      plan: [
+        'Win back the f4 pawn with Bxf4 when it is safe (watch for ...Qe4+ forks!).',
+        'Castle and use the half-open f-file.',
+        'c4 kicks the black queen from the center.'
+      ]
+    }
+  ]
+},
 /* ================= BLACK vs 1.e4 ================= */
 {
   id: 'sicilian-accel-dragon', group: 'e4', side: 'b',
@@ -1670,6 +1998,172 @@ const OPENINGS = [
     }
   ]
 },
+{
+  id: 'petrov', group: 'e4', side: 'b',
+  name: 'Petrov Defense', eco: 'C42–C43',
+  intro: "<b>Who is it for:</b> Black players who want a rock-solid, equal game against 1.e4. <b>Main idea:</b> instead of defending e5, counterattack e4 with <b>2...Nf6</b>. Black gets a symmetrical, safe position with easy development. One rule to remember: after 3.Nxe5, play <b>3...d6</b> first!",
+  main: {
+    moves: [
+      ['e4', 'White takes the center.', 'e2e4'],
+      ['e5', 'Black takes the center too.', 'e7e5'],
+      ['Nf3', 'White attacks e5.', 'g1f3 o:f3e5'],
+      ['Nf6', 'The Petrov: counterattack e4 instead of defending e5.', 'g8f6 o:f6e4'],
+      ['Nxe5', 'White takes the pawn.', 'f3e5'],
+      ['d6', 'Kick the knight FIRST. (3...Nxe4? 4.Qe2! is a known trap.)', 'd7d6 o:d6e5'],
+      ['Nf3', 'The knight retreats.', 'e5f3'],
+      ['Nxe4', 'Now win the pawn back – the material is equal.', 'f6e4'],
+      ['d4', 'White takes the center.', 'd2d4'],
+      ['d5', 'Support the strong e4 knight.', 'd6d5 d5e4'],
+      ['Bd3', 'White develops and hits the e4 knight.', 'f1d3 o:d3e4'],
+      ['Nc6', 'Develop, and eye d4 and b4.', 'b8c6 o:c6d4'],
+      ['O-O', 'White castles.', 'e1g1'],
+      ['Be7', 'Prepare to castle.', 'f8e7'],
+      ['c4', 'White attacks d5.', 'c2c4 o:c4d5'],
+      ['Nb4', 'Hit the d3 bishop – a key move in this line.', 'c6b4 o:b4d3'],
+      ['Be2', 'White keeps the bishop.', 'd3e2'],
+      ['O-O', 'King to safety.', 'e8g8'],
+      ['Nc3', 'White attacks the e4 knight.', 'b1c3 o:c3e4'],
+      ['Bf5', 'Defend the knight with the bishop.', 'c8f5 f5e4'],
+      ['a3', 'White kicks the b4 knight.', 'a2a3 o:a3b4'],
+      ['Nxc3', 'Trade first, so White gets a pawn on c3.', 'e4c3'],
+      ['bxc3', 'White recaptures.', 'b2c3'],
+      ['Nc6', 'The knight goes back to a good square.', 'b4c6'],
+      ['Re1', 'White takes the e-file.', 'f1e1'],
+      ['Re8', 'Black challenges the e-file. A healthy, equal position.', 'f8e8 b:e8e1']
+    ],
+    plan: [
+      'Trade on c4 at the right time (...dxc4) and use the d5 square for your pieces.',
+      'Bring the queen to d7 and rooks to the d- and e-files.',
+      'Target White\'s c3 pawn – it can become weak.',
+      'Stay patient: the Petrov is about solid moves, not tricks.'
+    ]
+  },
+  branches: [
+    {
+      label: 'Trap: 3...Nxe4? 4.Qe2! – do not do this', at: 5,
+      moves: [
+        ['Nxe4?', 'Copying White looks natural, but it is a mistake.', 'f6e4'],
+        ['Qe2', 'The queen attacks the e4 knight along the open e-file.', 'd1e2 o:e2e4'],
+        ['Nf6??', 'The knight runs away – and walks into a disaster. (4...Qe7 was necessary.)', 'e4f6'],
+        ['Nc6+', 'Discovered check! The e2 queen checks the king, and the knight attacks the d8 queen.', 'e5c6 r:e2e8 r:c6d8'],
+        ['Qe7', 'Black must block the check.', 'd8e7'],
+        ['Nxe7', 'White wins the queen for a knight.', 'c6e7'],
+        ['Bxe7', 'Black is lost. Lesson: play 3...d6 first!', 'f8e7']
+      ],
+      plan: [
+        'Remember the move order: <b>3...d6, 4...Nxe4</b>.',
+        'An open e-file plus your king on e8 = danger from Qe2.',
+        'If you already played 3...Nxe4?, answer 4.Qe2 with 4...Qe7 and accept a worse position.'
+      ]
+    },
+    {
+      label: 'White plays 3.d4 (Steinitz Attack)', at: 4,
+      moves: [
+        ['d4', 'White opens the center instead of taking e5.', 'd2d4 o:d4e5'],
+        ['Nxe4', 'Take the e4 pawn – fair trade.', 'f6e4'],
+        ['Bd3', 'White hits the e4 knight.', 'f1d3 o:d3e4'],
+        ['d5', 'Support the knight.', 'd7d5 d5e4'],
+        ['Nxe5', 'White takes e5.', 'f3e5'],
+        ['Nd7', 'Challenge the strong e5 knight.', 'b8d7 o:d7e5'],
+        ['Nxd7', 'White trades.', 'e5d7'],
+        ['Bxd7', 'Recapture and develop.', 'c8d7'],
+        ['O-O', 'White castles.', 'e1g1'],
+        ['Bd6', 'Develop, eyeing h2.', 'f8d6 o:d6h2'],
+        ['c4', 'White attacks d5.', 'c2c4 o:c4d5'],
+        ['c6', 'Hold d5 with a pawn.', 'c7c6 d5'],
+        ['Nc3', 'White attacks e4 again.', 'b1c3 o:c3e4'],
+        ['Nxc3', 'Trade.', 'e4c3'],
+        ['bxc3', 'White recaptures.', 'b2c3'],
+        ['O-O', 'Castle. A safe and equal game.', 'e8g8']
+      ],
+      plan: [
+        'Watch the h7 pawn – put the queen on c7 or the knight on f6 later.',
+        'Use ...dxc4 to open the d-file for your rooks.',
+        'Your two bishops are strong; keep the position open.'
+      ]
+    }
+  ]
+},
+{
+  id: 'pirc', group: 'e4', side: 'b',
+  name: 'Pirc Defense', eco: 'B07–B09',
+  intro: "<b>Who is it for:</b> Black players who like flexible, counterpunching chess. <b>Main idea:</b> let White build a big center, fianchetto the bishop on g7, castle, and then hit back with <b>...e5 or ...c5</b>. Similar to the King's Indian, but against 1.e4.",
+  main: {
+    moves: [
+      ['e4', 'White takes the center.', 'e2e4'],
+      ['d6', 'The Pirc: a quiet pawn move that prepares ...Nf6.', 'd7d6'],
+      ['d4', 'White takes even more center.', 'd2d4 d4 e4'],
+      ['Nf6', 'Develop and attack e4.', 'g8f6 o:f6e4'],
+      ['Nc3', 'White protects e4.', 'b1c3 c3e4'],
+      ['g6', 'Prepare the fianchetto.', 'g7g6 b:f8g7'],
+      ['Nf3', 'White develops calmly (the Classical System).', 'g1f3'],
+      ['Bg7', 'The bishop on the long diagonal hits the center from afar.', 'f8g7 o:g7d4'],
+      ['Be2', 'White develops.', 'f1e2'],
+      ['O-O', 'King to safety.', 'e8g8'],
+      ['O-O', 'White castles.', 'e1g1'],
+      ['Bg4', 'Pin the f3 knight – it protects d4.', 'c8g4 r:g4d1 o:f3d4'],
+      ['Be3', 'White protects d4.', 'c1e3'],
+      ['Nc6', 'More pressure on d4.', 'b8c6 o:c6d4'],
+      ['Qd2', 'White connects the rooks.', 'd1d2'],
+      ['e5', 'The key break: strike the center!', 'e7e5 o:e5d4'],
+      ['d5', 'White closes the center.', 'd4d5 o:d5c6'],
+      ['Ne7', 'The knight heads for the kingside.', 'c6e7'],
+      ['Rad1', 'White prepares central play.', 'a1d1'],
+      ['Bd7', 'Unpin and prepare ...f5 or ...c6 breaks.', 'g4d7 o:f7f5']
+    ],
+    plan: [
+      'Push <b>...Ne8 and ...f5</b> to attack White\'s center from the side.',
+      '...c6 is the other break: it opens the c-file for your rooks.',
+      'Your g7 bishop is your best piece – do not trade it cheaply.'
+    ]
+  },
+  branches: [
+    {
+      label: 'White attacks: 4.f4 (Austrian Attack)', at: 6,
+      moves: [
+        ['f4', 'The most aggressive system: three pawns in the center.', 'f2f4 d4 e4 f4'],
+        ['Bg7', 'The bishop goes to g7 anyway.', 'f8g7'],
+        ['Nf3', 'White develops.', 'g1f3'],
+        ['c5', 'Strike the center at once! Big centers must be hit early.', 'c7c5 o:c5d4'],
+        ['dxc5', 'White takes.', 'd4c5'],
+        ['Qa5', 'Pin the c3 knight and win the pawn back.', 'd8a5 r:a5e1 o:a5c5'],
+        ['Bd3', 'White protects e4.', 'f1d3'],
+        ['Qxc5', 'Material is equal again.', 'a5c5'],
+        ['Qe2', 'White develops the queen.', 'd1e2'],
+        ['O-O', 'King to safety.', 'e8g8'],
+        ['Be3', 'White kicks the queen.', 'c1e3 o:e3c5'],
+        ['Qa5', 'The queen keeps the pin on c3.', 'c5a5'],
+        ['O-O', 'White castles.', 'e1g1'],
+        ['Bg4', 'Develop and pin the f3 knight. Black is fine.', 'c8g4 r:g4e2']
+      ],
+      plan: [
+        'Watch out for White\'s e5 push: be ready with ...Nfd7 or ...dxe5.',
+        'Use the c-file with ...Nc6 and ...Rac8.',
+        'Trade on f3 if the knight supports e5.'
+      ]
+    },
+    {
+      label: 'White plays 4.Be3 and Qd2 (attack with h4)', at: 6,
+      moves: [
+        ['Be3', 'White plans Qd2, Bh6 and h4 to attack the king.', 'c1e3 o:e3h6'],
+        ['c6', 'Prepare ...b5: counterplay on the queenside.', 'c7c6 o:b7b5'],
+        ['Qd2', 'White continues the plan.', 'd1d2'],
+        ['b5', 'Gain space and threaten ...b4.', 'b7b5 o:b5b4'],
+        ['Bd3', 'White develops.', 'f1d3'],
+        ['Nbd7', 'Develop and support ...e5.', 'b8d7 d7e5'],
+        ['Nf3', 'White develops.', 'g1f3'],
+        ['e5', 'Hit the center.', 'e7e5 o:e5d4'],
+        ['O-O', 'White castles.', 'e1g1'],
+        ['Bg7', 'Now develop the bishop and castle next. Black is solid.', 'f8g7']
+      ],
+      plan: [
+        'Castle short and keep the center closed.',
+        '...a5 and ...b4 continue the queenside play.',
+        'If White plays Bh6, trade bishops only when your king is safe.'
+      ]
+    }
+  ]
+},
 /* ================= BLACK vs 1.d4 ================= */
 {
   id: 'qgd', group: 'd4', side: 'b',
@@ -1946,6 +2440,180 @@ const OPENINGS = [
         'Knight to c5 or f6; bishop c8 to e6 to trade White\'s active bishop.',
         'Use the d-file with ...Rd8 / ...Rd6.',
         'The endgame is equal – don\'t be afraid of it.'
+      ]
+    }
+  ]
+},
+{
+  id: 'nimzo-indian', group: 'd4', side: 'b',
+  name: 'Nimzo-Indian Defense', eco: 'E20–E59',
+  intro: "<b>Who is it for:</b> Black players who want a respected, active defense against 1.d4. <b>Main idea:</b> pin the c3 knight with <b>3...Bb4</b> so White cannot easily play e4. Black is often happy to trade the bishop for the knight to give White doubled c-pawns, then fights for the center with ...c5, ...d5 and ...e5.",
+  main: {
+    moves: [
+      ['d4', 'White takes the center.', 'd2d4'],
+      ['Nf6', 'Develop and control e4.', 'g8f6 e4'],
+      ['c4', 'White grabs more space.', 'c2c4'],
+      ['e6', 'Open the f8 bishop.', 'e7e6 b:f8b4'],
+      ['Nc3', 'White prepares e4.', 'b1c3 o:e2e4'],
+      ['Bb4', 'The Nimzo pin: the c3 knight can no longer support e4.', 'f8b4 r:b4e1 e4'],
+      ['e3', 'White plays solidly (the Rubinstein System).', 'e2e3'],
+      ['O-O', 'King to safety first.', 'e8g8'],
+      ['Bd3', 'White develops.', 'f1d3'],
+      ['d5', 'Take a share of the center.', 'd7d5'],
+      ['Nf3', 'White develops.', 'g1f3'],
+      ['c5', 'Hit d4 with a second pawn.', 'c7c5 o:c5d4'],
+      ['O-O', 'White castles.', 'e1g1'],
+      ['Nc6', 'More pressure on d4.', 'b8c6 o:c6d4'],
+      ['a3', 'White asks the bishop: take or retreat?', 'a2a3 o:a3b4'],
+      ['Bxc3', 'Take! White gets doubled c-pawns.', 'b4c3'],
+      ['bxc3', 'White recaptures.', 'b2c3 r:c3 r:c4'],
+      ['dxc4', 'Make White recapture with the bishop.', 'd5c4'],
+      ['Bxc4', 'White takes back.', 'd3c4'],
+      ['Qc7', 'Prepare ...e5 and watch the e5 square.', 'd8c7 c7e5'],
+      ['Bd3', 'White covers e4 (stopping ...e5–e4 tricks).', 'c4d3'],
+      ['e5', 'The key break: Black has a fair share of the center.', 'e6e5 o:e5d4'],
+      ['Qc2', 'White protects e4.', 'd1c2'],
+      ['Re8', 'The rook supports e5. A classic, balanced position.', 'f8e8']
+    ],
+    plan: [
+      'Push <b>...e4</b> at the right moment to kick the f3 knight.',
+      'Target White\'s doubled c-pawns with ...Na5, ...Be6 and ...Rac8.',
+      'Develop the c8 bishop to g4 or e6.',
+      'Knights beat bishops in closed positions – keep it closed.'
+    ]
+  },
+  branches: [
+    {
+      label: 'White plays 4.Qc2 (Classical Variation)', at: 6,
+      moves: [
+        ['Qc2', 'White avoids doubled pawns: after ...Bxc3 the queen recaptures.', 'd1c2 c2c3'],
+        ['O-O', 'Castle first.', 'e8g8'],
+        ['a3', 'White asks the bishop.', 'a2a3 o:a3b4'],
+        ['Bxc3+', 'Take with check.', 'b4c3'],
+        ['Qxc3', 'White has the two bishops.', 'c2c3'],
+        ['b6', 'Prepare ...Bb7 to control e4.', 'b7b6 b:c8b7'],
+        ['Bg5', 'White pins the f6 knight.', 'c1g5 r:g5d8'],
+        ['Bb7', 'The bishop controls e4.', 'c8b7 b:b7e4'],
+        ['f3', 'White fights for e4.', 'f2f3 e4'],
+        ['h6', 'Ask the bishop.', 'h7h6 o:h6g5'],
+        ['Bh4', 'White keeps the pin.', 'g5h4'],
+        ['d5', 'Strike the center.', 'd7d5 o:d5c4'],
+        ['e3', 'White supports d4.', 'e2e3'],
+        ['Nbd7', 'Develop. Black is fine: quick development against the two bishops.', 'b8d7']
+      ],
+      plan: [
+        'Play ...c5 and ...Rc8 to open lines while White\'s king is still in the center.',
+        'Keep your knights on good squares (e4, f5).',
+        'Do not open the position too much – White\'s bishops like open lines.'
+      ]
+    },
+    {
+      label: "White avoids it: 3.Nf3 (go Queen's Indian with ...b6)", at: 4,
+      moves: [
+        ['Nf3', 'White avoids the pin.', 'g1f3'],
+        ['b6', "The Queen's Indian: the bishop will control e4 from b7 or a6.", 'b7b6'],
+        ['g3', 'White fianchettoes.', 'g2g3'],
+        ['Ba6', 'Hit c4 at once.', 'c8a6 o:a6c4'],
+        ['b3', 'White protects c4.', 'b2b3'],
+        ['Bb4+', 'A check to disturb White\'s pieces.', 'f8b4 r:b4e1'],
+        ['Bd2', 'White blocks.', 'c1d2'],
+        ['Be7', 'The bishop retreats – the d2 bishop now blocks the d2 knight\'s best square.', 'b4e7'],
+        ['Bg2', 'White develops.', 'f1g2'],
+        ['c6', 'Prepare ...d5.', 'c7c6 o:d7d5'],
+        ['Bc3', 'White moves the bishop again.', 'd2c3'],
+        ['d5', 'Black has a strong center.', 'd7d5'],
+        ['Ne5', 'White jumps forward.', 'f3e5'],
+        ['Nfd7', 'Challenge the e5 knight. A solid, equal game.', 'f6d7 o:d7e5']
+      ],
+      plan: [
+        'Trade the e5 knight and finish development with ...O-O.',
+        '...b5 or ...c5 can open the queenside later.',
+        'Keep the a6 bishop – it pins White\'s c4 pawn.'
+      ]
+    }
+  ]
+},
+{
+  id: 'dutch', group: 'd4', side: 'b',
+  name: 'Dutch Defense (Stonewall)', eco: 'A80–A99',
+  intro: "<b>Who is it for:</b> Black players who want an unbalanced fight and a clear plan. <b>Main idea:</b> <b>1...f5</b> grabs e4. In the Stonewall, Black's pawns go to <b>f5, e6, d5, c6</b> – a wall that White can't easily break – and Black attacks on the kingside, often with ...Ne4 and ...Qe7–h5.",
+  main: {
+    moves: [
+      ['d4', 'White takes the center.', 'd2d4'],
+      ['f5', 'The Dutch: control e4 with a pawn.', 'f7f5 e4'],
+      ['g3', 'White fianchettoes – the main line.', 'g2g3'],
+      ['Nf6', 'Develop and control e4 again.', 'g8f6 e4'],
+      ['Bg2', 'White\'s bishop aims at e4 and d5.', 'f1g2 b:g2d5'],
+      ['e6', 'Open the f8 bishop.', 'e7e6'],
+      ['Nf3', 'White develops.', 'g1f3'],
+      ['d5', 'The Stonewall: d5 and f5 together lock e4 for White.', 'd7d5 d5 f5 e4'],
+      ['O-O', 'White castles.', 'e1g1'],
+      ['Bd6', 'The bishop eyes the kingside and h2.', 'f8d6 o:d6h2'],
+      ['c4', 'White attacks d5.', 'c2c4 o:c4d5'],
+      ['c6', 'Complete the wall: c6–d5–e6–f5.', 'c7c6 c6 d5 e6 f5'],
+      ['b3', 'White prepares Ba3 to trade Black\'s good bishop.', 'b2b3 o:c1a3'],
+      ['Qe7', 'Stop Ba3: the queen guards the a3–f8 diagonal.', 'd8e7 b:e7a3'],
+      ['Bb2', 'White develops differently.', 'c1b2'],
+      ['O-O', 'King to safety.', 'e8g8'],
+      ['Ne5', 'White takes the e5 outpost.', 'f3e5'],
+      ['b6', 'Prepare ...Bb7 – the hardest Stonewall piece to develop.', 'b7b6 b:c8b7'],
+      ['Nd2', 'White develops.', 'b1d2'],
+      ['Bb7', 'The bishop is out.', 'c8b7'],
+      ['Rc1', 'White takes the c-file.', 'a1c1'],
+      ['Nbd7', 'Challenge e5. Black is solid with a clear kingside plan.', 'b8d7 o:d7e5']
+    ],
+    plan: [
+      'Put a knight on <b>e4</b> – it can\'t be kicked by a pawn.',
+      'Attack the king: ...Qe7–h4 or ...Rf6–h6, ...g5.',
+      'Never break your own wall with ...e5 too early.',
+      'Your bad bishop on b7 can come to life via ...c5 later.'
+    ]
+  },
+  branches: [
+    {
+      label: 'White sacrifices: 2.e4 (Staunton Gambit)', at: 2,
+      moves: [
+        ['e4', 'White gives a pawn to open lines.', 'e2e4 o:e4f5'],
+        ['fxe4', 'Take it.', 'f5e4'],
+        ['Nc3', 'White attacks e4.', 'b1c3 o:c3e4'],
+        ['Nf6', 'Protect e4.', 'g8f6 f6e4'],
+        ['Bg5', 'White pins and threatens to win e4 back.', 'c1g5 o:g5f6'],
+        ['Nc6', 'The best defense: develop and hit d4.', 'b8c6 o:c6d4'],
+        ['d5', 'White kicks the knight.', 'd4d5 o:d5c6'],
+        ['Ne5', 'The knight finds a central square.', 'c6e5'],
+        ['Qd4', 'White hits e5 and e4.', 'd1d4 o:d4e5 o:d4e4'],
+        ['Nf7', 'The knight retreats and guards g5 and h6.', 'e5f7'],
+        ['Bxf6', 'White trades.', 'g5f6'],
+        ['exf6', 'Recapture with the pawn.', 'e7f6'],
+        ['Nxe4', 'White wins the pawn back.', 'c3e4'],
+        ['f5', 'Kick the knight.', 'f6f5 o:f5e4'],
+        ['Ng3', 'The knight retreats.', 'e4g3'],
+        ['g6', 'Hold f5. Black has the two bishops.', 'g7g6 f5']
+      ],
+      plan: [
+        'Develop with ...Bg7, ...O-O and ...d6.',
+        'Your two bishops are a long-term plus – open the position.',
+        'Watch the e-file: castle before White\'s rooks arrive.'
+      ]
+    },
+    {
+      label: 'White plays 2.Bg5', at: 2,
+      moves: [
+        ['Bg5', 'White develops and aims at e7.', 'c1g5'],
+        ['Nf6', 'Develop.', 'g8f6'],
+        ['Bxf6', 'White trades and damages Black\'s pawns.', 'g5f6'],
+        ['exf6', 'Recapture toward the center; the e-file opens for Black.', 'e7f6'],
+        ['e3', 'White develops.', 'e2e3'],
+        ['d5', 'Take space; the f5 and d5 pawns hold e4.', 'd7d5 e4'],
+        ['c4', 'White attacks d5.', 'c2c4 o:c4d5'],
+        ['c6', 'Support d5.', 'c7c6'],
+        ['Nc3', 'White develops.', 'b1c3'],
+        ['Be6', 'Protect d5. Black has the two bishops.', 'c8e6 d5']
+      ],
+      plan: [
+        'Develop with ...Bd6, ...O-O and ...Nd7.',
+        'Use the two bishops and the half-open e-file.',
+        'Your king is safe behind f6–g7–h7.'
       ]
     }
   ]

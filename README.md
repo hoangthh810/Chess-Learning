@@ -8,10 +8,10 @@ Click through each move, watch the arrows and colored squares on the board, and 
 
 ## What's inside
 
-- **22 lessons, 66 lines, 1,363 explained moves**
-  - Play as White: Italian (Giuoco Piano, Two Knights), Ruy Lopez, Scotch, Vienna, London System, Queen's Gambit
-  - Black vs 1.e4: Sicilian Accelerated Dragon, Caro-Kann, French, Scandinavian
-  - Black vs 1.d4: Queen's Gambit Declined, Slav, King's Indian
+- **30 lessons, 90 lines, 1,816 explained moves**
+  - Play as White: Italian (Giuoco Piano, Two Knights), Ruy Lopez, Scotch, Vienna, London System, Queen's Gambit, English, Four Knights (Scotch), Evans Gambit, King's Gambit
+  - Black vs 1.e4: Sicilian Accelerated Dragon, Caro-Kann, French, Scandinavian, Petrov, Pirc
+  - Black vs 1.d4: Queen's Gambit Declined, Slav, King's Indian, Nimzo-Indian, Dutch (Stonewall)
   - Opening traps: Legal's Mate, Fried Liver, Fishing Pole, Noah's Ark, Lasker Trap, Englund Gambit Trap, Elephant Trap, Stopping Scholar's Mate
 - Branches for common replies and common mistakes, plus a "Plan after the opening" at the end of every line
 - Hand-written chess rules (castling, en passant, promotion, legal-move checks), hand-drawn SVG pieces, Web Audio sounds
