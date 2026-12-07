@@ -22,6 +22,9 @@ Click through each move, watch the arrows and colored squares on the board, and 
 - **Evaluation bar**, **top-3 engine lines** and **move ratings** (📖 Book, ★ Best, ✓ Good, ?! Inaccuracy, ? Mistake, ?? Blunder)
   from **Stockfish 19 (lite)**, embedded in the page as base64 WebAssembly and run in a Web Worker (depth 18, max 1.2 s per position).
   Ratings use lost winning chances, like lichess. If the worker cannot start, a small built-in engine takes over.
+- **Game review**: paste the PGN of a game you played. Stockfish rates every move, gives both sides an accuracy score
+  (lichess-style formula), draws an evaluation graph, lists your key mistakes with the better move, and tells you
+  which lesson your opening belongs to and how long the game followed it
 - "Mark as learned" ✓ saved in `localStorage`
 
 On load the page **replays every move of every line** with its own rules engine. Any illegal move,

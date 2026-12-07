@@ -122,6 +122,27 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .whatnext{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--line);color:#ffe2b8}
 .learn{margin:0 16px 16px;padding:11px;border-radius:8px;background:var(--accent);font-weight:700;box-shadow:0 4px 0 #5a8a2e;font-size:15px}
 .learn.done{background:var(--panel2);box-shadow:0 4px 0 #1f1e1c;color:var(--accent2)}
+.rv-open{margin:0 16px 10px;padding:9px;border-radius:8px;background:#2d3640;border:1px solid var(--blue);color:#d6e8f8;font-weight:700;font-size:14px}
+.rv-open:hover{background:#34404c}
+.rvdlg{background:var(--panel);color:var(--text, #eee);border:1px solid var(--line);border-radius:12px;padding:18px;width:min(560px,92vw)}
+.rvdlg::backdrop{background:#000a}
+.rvdlg h3{margin:0 0 6px}
+.rvdlg p{margin:0 0 10px;color:var(--dim);font-size:14px}
+.rvdlg textarea{width:100%;box-sizing:border-box;background:#1f1e1c;color:#eee;border:1px solid var(--line);border-radius:8px;padding:8px;font:13px/1.4 monospace;resize:vertical}
+.rvside{margin:10px 0;font-size:14px}.rvside label{margin-left:10px}
+.rverr{color:#ff9a8f;font-size:13px;min-height:18px}
+.rvbtns{display:flex;gap:8px;justify-content:flex-end}
+.rv{font-size:14px}
+.rv .prog{height:8px;border-radius:4px;background:#1f1e1c;overflow:hidden;margin:6px 0}.rv .prog i{display:block;height:100%;background:var(--accent)}
+.rv .acc{display:grid;grid-template-columns:1fr auto auto;gap:4px 14px;align-items:center;margin:8px 0}
+.rv .acc .n{font-weight:700;font-size:18px;text-align:center;padding:2px 10px;border-radius:6px;background:#fff;color:#302e2b}
+.rv .acc .n.b{background:#302e2b;color:#fff;border:1px solid var(--line)}
+.rv .acc .k{display:flex;align-items:center;gap:6px}.rv .acc .k svg{width:18px;height:18px}
+.rv .acc .c{text-align:center;font-weight:700}
+.rv .graph{display:block;width:100%;height:70px;border-radius:6px;cursor:pointer;margin:6px 0}
+.rv .key{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.rv .key button{display:flex;align-items:center;gap:4px;background:var(--panel2);padding:3px 8px;border-radius:6px;font-size:13px}.rv .key svg{width:16px;height:16px}
+.rv .open{margin-top:6px;background:var(--blue);color:#fff;font-weight:600;padding:4px 10px;border-radius:6px;font-size:13px}
 .errors{display:none;background:#5c1f1b;border:1px solid var(--red);color:#ffd5d1;padding:10px 12px;border-radius:8px;font-size:13px;white-space:pre-wrap;max-height:160px;overflow:auto}
 .errors.show{display:block}
 
@@ -181,6 +202,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
       <h1>Learning Chess Cat<small>See it. Get it. Play it.</small></h1>
     </div>
     <input id="search" class="search" type="search" placeholder="🔍 Search openings..." aria-label="Search openings">
+    <button id="bReview" class="rv-open" title="Paste a game and let Stockfish rate every move">📋 Review a game (PGN)</button>
     <nav id="list" class="list"></nav>
   </aside>
 
@@ -212,6 +234,14 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
     </div>
     <button id="bLearn" class="learn">✓ Mark as learned</button>
   </section>
+  <dialog id="rvDlg" class="rvdlg">
+    <h3>📋 Review a game</h3>
+    <p>Paste the PGN of a game you played (on most chess sites: Share → PGN → Copy). Stockfish rates every move, finds your mistakes and shows which lesson your opening belongs to.</p>
+    <textarea id="rvPgn" rows="9" placeholder='[White "me"]&#10;[Black "opponent"]&#10;&#10;1. e4 e5 2. Nf3 Nc6 3. Bc4 ...'></textarea>
+    <div class="rvside">I played:<label><input type="radio" name="rvSide" value="w" checked> White</label><label><input type="radio" name="rvSide" value="b"> Black</label></div>
+    <div id="rvErr" class="rverr"></div>
+    <div class="rvbtns"><button class="bbtn" id="rvCancel">Cancel</button><button class="bbtn main" id="rvGo">Review ▶</button></div>
+  </dialog>
 </div>
 
 <script id="engine">
@@ -3307,7 +3337,8 @@ function render(anim) {
     if (lastFree.rating) drawBadge(lastFree.move, lastFree.rating.kind);
   } else {
     renderBoard(pos, cur && cur.move, cur ? cur.marks : '', anim, S.sel, targets);
-    if (cur) drawBadge(cur.move, bookRate(cur.note));
+    const ck = cur && plyKind(cur);
+    if (ck) drawBadge(cur.move, ck);
   }
   scheduleEval(anim);
   const toMove = pos.turn;
@@ -3361,12 +3392,13 @@ function render(anim) {
   if (anim) { $('cat').classList.remove('bounce'); void $('cat').offsetWidth; $('cat').classList.add('bounce'); }
   const who = 'Coach Cat says' + (S.rejoined ? ' <small>· 📖 back in the lesson!</small>' : cur && S.bi >= 0 && cur.branch ? ` <small>· ${S.op.branches[S.bi].label}</small>` : '');
   $('explain').innerHTML = cur
-    ? `<span class="who">🐾 ${who}</span><span class="san">${moveLabel(S.ply - 1, cur.san, cur.note)}</span>${chip(bookRate(cur.note))}${cur.text}${atEnd ? '<p class="whatnext"><b>What\'s next?</b> The book moves end here. Read the plan below, then <b>keep playing yourself</b>: click a piece, then a square. I\'ll follow along!</p>' : ''}`
+    ? `<span class="who">🐾 ${who}</span><span class="san">${moveLabel(S.ply - 1, cur.san, cur.note)}</span>${plyKind(cur) ? chip(plyKind(cur)) : ''}${cur.text || '<i>Stockfish is still checking this move…</i>'}${atEnd && S.op.review ? '<p class="whatnext"><b>End of the game.</b> Click a move or a key moment in the review above, or keep playing from here: click a piece, then a square.</p>' : atEnd ? '<p class="whatnext"><b>What\'s next?</b> The book moves end here. Read the plan below, then <b>keep playing yourself</b>: click a piece, then a square. I\'ll follow along!</p>' : ''}`
     : `<span class="who">🐾 Coach Cat says</span>Meow! I'm Coach Cat. Press ▶ or the → key and I'll explain every move. Watch the arrows and colored squares – they show the idea behind each move.`;
 
   // After-the-opening plan (shown at the end of a line)
-  $('plan').hidden = !atEnd;
-  if (atEnd) $('plan').innerHTML = `<h3>${S.op.group === 'trap' || /#/.test(S.plies[S.ply - 1].san) ? 'Lessons learned' : 'Plan after the opening'}</h3><ul>${line.plan.map(x => `<li>${x}</li>`).join('')}</ul>` + nextLessonBtn();
+  $('plan').hidden = !atEnd || !!S.op.review;
+  if (S.op.review) $('oIntro').innerHTML = reviewSummary();
+  if (atEnd && !S.op.review) $('plan').innerHTML = `<h3>${S.op.group === 'trap' || /#/.test(S.plies[S.ply - 1].san) ? 'Lessons learned' : 'Plan after the opening'}</h3><ul>${line.plan.map(x => `<li>${x}</li>`).join('')}</ul>` + nextLessonBtn();
   renderButtons();
 }
 
@@ -3454,23 +3486,23 @@ function sfPump() {
   if (SF.cur || !SF.ready) return;
   while (SF.queue.length) {
     const c = SF.queue.shift();
-    if (c.job !== linesJob) { c.res(null); continue; }   // asked for a position the user already left
+    if (c.job !== linesJob && c.job !== reviewJob) { c.res(null); continue; }   // asked for a position the user already left
     if (SF.cache.has(c.fen)) { c.res(SF.cache.get(c.fen)); continue; }
     SF.cur = c;
     SF.w.postMessage('position fen ' + c.fen);
-    return SF.w.postMessage(SF_GO);
+    return SF.w.postMessage(c.go);
   }
 }
 // Analyse pos for eval job `job`; resolves to { score (White's view), best, lines: [{ score, pv: [uci] }] }, or null if the job went stale
-function sfGo(pos, job) {
+function sfGo(pos, job, go = SF_GO) {
   const fen = toFen(pos);
   if (!legalMoves(pos).length) return Promise.resolve({ score: inCheck(pos) ? (pos.turn === 'w' ? -MATE : MATE) : 0, best: null, lines: [] });
   if (SF.cache.has(fen)) return Promise.resolve(SF.cache.get(fen));
   if (!SF.ok) { const r = miniEval(pos); SF.cache.set(fen, r); return Promise.resolve(r); }
   if (!SF.w) sfStart();
   return new Promise(res => {
-    SF.queue.push({ fen, pos, job, res, lines: [] });
-    if (SF.cur && SF.cur.job !== job && !SF.cur.stopped) { SF.cur.stopped = true; SF.w.postMessage('stop'); }
+    SF.queue.push({ fen, pos, job, go, res, lines: [] });
+    if (SF.cur && SF.cur.job !== linesJob && SF.cur.job !== reviewJob && !SF.cur.stopped) { SF.cur.stopped = true; SF.w.postMessage('stop'); }
     sfPump();
   });
 }
@@ -3577,6 +3609,7 @@ function renderButtons() {
   $('bNext').disabled = S.ply === S.plies.length || S.free.length > 0;
   $('bEnd').disabled = S.ply === S.plies.length && !S.free.length;
   const done = learned.has(S.op.id);
+  $('bLearn').hidden = !!S.op.review;
   $('bLearn').textContent = done ? '✓ Learned (click to unmark)' : '✓ Mark as learned';
   $('bLearn').classList.toggle('done', done);
   $('bSound').textContent = soundOn ? '🔊' : '🔇';
@@ -3709,7 +3742,7 @@ $('bLearn').onclick = () => {
   renderList(); render(null);
 };
 document.addEventListener('keydown', e => {
-  if (e.target.tagName === 'INPUT' || e.ctrlKey || e.altKey || e.metaKey) return;
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || $('rvDlg').open || e.ctrlKey || e.altKey || e.metaKey) return;
   const k = e.key;
   if (k === 'ArrowRight') { if (!S.free.length) goto(S.ply + 1); }
   else if (k === 'ArrowLeft') back();
@@ -3719,6 +3752,130 @@ document.addEventListener('keydown', e => {
   else return;
   e.preventDefault();
 });
+
+/* ===== Game review: paste a PGN, Stockfish rates every move ===== */
+let reviewJob = 0, reviewSeq = 0;   // sfGo requests of the running review are never dropped as stale
+const REVIEW_GO = 'go depth 14 movetime 400';
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const plyKind = p => p.rating ? p.rating.kind : S.op.review ? null : bookRate(p.note);
+const winPct = s => 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * Math.max(-1500, Math.min(1500, s)))) - 1);
+let bookMap = null;
+function lessonOf(pos) {   // which lesson (if any) reaches this exact position
+  if (!bookMap) {
+    bookMap = new Map();
+    for (const o of OPENINGS) [-1, ...(o.branches || []).map((_, i) => i)].forEach(bi =>
+      buildLine(o, bi).plies.forEach(p => { const k = posKey(p.pos); if (!bookMap.has(k)) bookMap.set(k, o); }));
+  }
+  return bookMap.get(posKey(pos));
+}
+function parsePgn(text) {
+  const tag = k => (text.match(new RegExp(`\\[${k} "([^"]*)"\\]`)) || [])[1];
+  if (tag('FEN')) return { error: 'Games that start from a set-up position are not supported.' };
+  let body = text.replace(/\[[^\]]*\]/g, ' ').replace(/\{[^}]*\}/g, ' ').replace(/;[^\n]*/g, ' ');
+  while (/\([^()]*\)/.test(body)) body = body.replace(/\([^()]*\)/g, ' ');   // drop side variations
+  const toks = body.replace(/\$\d+/g, ' ').replace(/\d+\.(\.\.)?/g, ' ').split(/\s+/).filter(t => t && !/^(1-0|0-1|1\/2-1\/2|\*)$/.test(t));
+  let pos = startPos();
+  const moves = [];
+  for (const t of toks) {
+    const r = playSan(pos, t);
+    if (!r) return { error: `Move ${moveLabel(moves.length, t, '')} is not legal in this position.` };
+    moves.push(r); pos = r.pos;
+  }
+  if (!moves.length) return { error: 'No moves found – paste the PGN text of a game.' };
+  return { moves, white: tag('White') || 'White', black: tag('Black') || 'Black', result: tag('Result') || '*', date: tag('Date') };
+}
+function loadGame(g, side) {
+  S.op = { id: 'review', group: 'review', side, name: `Game review: ${g.white} vs ${g.black}`, eco: g.result + (g.date && !/\?/.test(g.date) ? ' · ' + g.date : ''),
+    intro: '', main: { moves: g.moves.map(r => [r.san, '', '']), plan: [] }, branches: [], review: { g, done: 0, lesson: null, book: 0 } };
+  flipped = side === 'b';
+  openGroup = null;
+  S.mainPlies = buildLine(S.op, -1).plies;
+  $('oName').textContent = S.op.name;
+  $('oEco').textContent = S.op.eco;
+  S.ply = 0;
+  setBranch(-1, 0);
+  renderList();
+  runReview();
+}
+async function runReview() {
+  const op = S.op, rv = op.review, pl = S.mainPlies, job = reviewJob = -(++reviewSeq);
+  const get = async pos => { for (;;) { const r = await sfGo(pos, job, REVIEW_GO); if (r || reviewJob !== job) return r; } };
+  let before = await get(startPos()), inBook = true;
+  for (let i = 0; i < pl.length && before; i++) {
+    const p = pl[i], prev = i ? pl[i - 1].pos : startPos(), after = await get(p.pos);
+    if (!after || S.op !== op) return;
+    const r = rateMove(prev, p.move, before, after), sg = prev.turn === 'w' ? 1 : -1;
+    let kind = r.kind;
+    const recapture = p.move.captured && i && pl[i - 1].move.to === p.move.to;
+    if (kind === 'best' && before.lines[1] && !recapture && (winPct(before.lines[0].score) - winPct(before.lines[1].score)) * sg >= 20) kind = 'great';   // the only good move
+    const lesson = inBook && lessonOf(p.pos);
+    if (lesson && ['best', 'great', 'good'].includes(kind)) { kind = 'book'; rv.lesson = lesson; rv.book = i + 1; } else inBook = false;
+    p.rating = Object.assign(r, { kind });
+    p.score = after.score;
+    p.acc = Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * Math.max(0, (winPct(before.score) - winPct(after.score)) * sg)) - 3.1669));
+    const b = before.best, bsan = b && sanOf(prev, b);
+    p.text = kind === 'book' ? `A book move – it's in the lesson <b>${lesson.name}</b>.`
+      : kind === 'great' ? 'A great move – the only one that keeps the position together!'
+      : kind === 'best' ? 'The best move – exactly what Stockfish wants.'
+      : kind === 'good' ? `A good move.${bsan ? ` Stockfish slightly prefers <b>${bsan}</b>.` : ''}`
+      : `This costs about <b>${(r.loss / 100).toFixed(1)}</b> pawns. Better was <b>${bsan}</b> (green arrow) – ${explainMove(prev, b, bsan).replace(/^./, c => c.toLowerCase())}`;
+    if (b && !['book', 'best', 'great', 'good'].includes(kind)) p.marks = 'g:' + sqName(b.from) + sqName(b.to);
+    rv.done = i + 1;
+    before = after;
+    if (S.op === op) { if (S.ply === i + 1 || rv.done === pl.length) render(null); else $('oIntro').innerHTML = reviewSummary(); }
+  }
+}
+function reviewSummary() {
+  const rv = S.op.review, pl = S.mainPlies, n = pl.length;
+  if (rv.done < n) return `<div class="rv">🐾 Coach Cat and Stockfish are reviewing your game… ${rv.done}/${n} moves<div class="prog"><i style="width:${100 * rv.done / n}%"></i></div></div>`;
+  const kinds = ['book', 'great', 'best', 'good', 'inaccuracy', 'mistake', 'blunder'];
+  const side = c => pl.filter((p, i) => (i % 2 === 0) === (c === 'w'));
+  const acc = c => { const a = side(c).map(p => p.acc); if (!a.length) return '–'; const mean = a.reduce((x, y) => x + y, 0) / a.length, harm = a.length / a.reduce((x, y) => x + 1 / Math.max(y, 1), 0); return ((mean + harm) / 2).toFixed(1); };
+  const g = rv.g, you = c => c === S.op.side ? ' (you)' : '';
+  let h = `<div class="rv"><div class="acc"><span></span><b>${esc(g.white)}${you('w')}</b><b>${esc(g.black)}${you('b')}</b>
+    <span>Accuracy</span><span class="n">${acc('w')}</span><span class="n b">${acc('b')}</span>`;
+  for (const k of kinds) h += `<span class="k">${ratingSvg(k)}${RATE[k][1]}</span><span class="c" style="color:${RATE[k][2]}">${side('w').filter(p => p.rating.kind === k).length}</span><span class="c" style="color:${RATE[k][2]}">${side('b').filter(p => p.rating.kind === k).length}</span>`;
+  h += '</div>';
+  // Evaluation graph: white area = White's share; click to jump to a move
+  const W = 300, H = 60, x = i => n > 1 ? i * W / n : 0, y = s => H / 2 - (winPct(s) - 50) / 100 * H;
+  const pts = [[0, H / 2]].concat(pl.map((p, i) => [x(i + 1), y(p.score)]));
+  h += `<svg class="graph" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" data-n="${n}"><rect width="${W}" height="${H}" fill="#403d39"/>
+    <path d="M0 ${H} ${pts.map(([a, b]) => `L${a.toFixed(1)} ${b.toFixed(1)}`).join(' ')} L${W} ${pts[pts.length - 1][1].toFixed(1)} L${W} ${H}Z" fill="#f0f0ea"/>
+    <line x1="0" x2="${W}" y1="${H / 2}" y2="${H / 2}" stroke="#888" stroke-width=".5"/>
+    ${S.ply ? `<line x1="${x(S.ply)}" x2="${x(S.ply)}" y1="0" y2="${H}" stroke="#81b64c" stroke-width="1.5"/>` : ''}
+    ${pl.map((p, i) => ['mistake', 'blunder', 'great'].includes(p.rating.kind) ? `<circle cx="${x(i + 1)}" cy="${y(p.score)}" r="2.6" fill="${RATE[p.rating.kind][2]}"/>` : '').join('')}</svg>`;
+  h += rv.lesson ? `<div>📖 Opening: <b>${rv.lesson.name}</b> – the game followed the lessons for ${Math.ceil(rv.book / 2)} moves.</div><button class="open" data-open="${rv.lesson.id}">Open lesson: ${rv.lesson.name} →</button>`
+    : '<div>📖 This opening is not in the lessons yet.</div>';
+  const key = pl.map((p, i) => ({ p, i })).filter(({ p, i }) => (i % 2 === 0) === (S.op.side === 'w') && ['inaccuracy', 'mistake', 'blunder'].includes(p.rating.kind));
+  h += key.length ? `<div style="margin-top:8px"><b>Your key moments</b> – click to see what was better:</div><div class="key">${key.map(({ p, i }) => `<button data-ply="${i + 1}">${ratingSvg(p.rating.kind)}${moveLabel(i, p.san, '')}</button>`).join('')}</div>`
+    : '<div style="margin-top:8px">🎉 No inaccuracies, mistakes or blunders in your moves!</div>';
+  return h + '</div>';
+}
+$('oIntro').addEventListener('click', e => {
+  const o = e.target.closest('[data-open]'); if (o) return selectOpening(o.dataset.open);
+  const b = e.target.closest('[data-ply]'); if (b) return goto(+b.dataset.ply);
+  const gr = e.target.closest('.graph');
+  if (gr) { const r = gr.getBoundingClientRect(); goto(Math.round((e.clientX - r.left) / r.width * +gr.dataset.n)); }
+});
+$('bReview').onclick = () => {
+  $('rvErr').textContent = '';
+  const me = store.get('lcc.me', '');
+  $('rvDlg').showModal();
+  $('rvPgn').focus();
+  $('rvPgn').oninput = () => {   // remember which name is yours and pick your side automatically next time
+    const w = ($('rvPgn').value.match(/\[White "([^"]*)"\]/) || [])[1], b = ($('rvPgn').value.match(/\[Black "([^"]*)"\]/) || [])[1];
+    if (me && (w === me || b === me)) document.querySelector(`input[name=rvSide][value=${w === me ? 'w' : 'b'}]`).checked = true;
+  };
+};
+$('rvCancel').onclick = () => $('rvDlg').close();
+$('rvGo').onclick = () => {
+  const g = parsePgn($('rvPgn').value);
+  if (g.error) { $('rvErr').textContent = g.error; return; }
+  const side = document.querySelector('input[name=rvSide]:checked').value, name = side === 'w' ? g.white : g.black;
+  if (!/^(White|Black|\?)$/.test(name)) store.set('lcc.me', name);
+  $('rvDlg').close();
+  loadGame(g, side);
+};
 
 /* ===== Self-test on page load ===== */
 (function boot() {
